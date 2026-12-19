@@ -11,6 +11,15 @@ Web chơi Truth or Dare tiếng Việt, chạy tĩnh trên GitHub Pages. Câu h�
 - Không lặp câu cho đến khi dùng hết bộ câu hỏi của loại đó.
 - Biến trong nội dung: `{ten}` (người đang chơi), `{nguoi_khac}` (một người chơi khác ngẫu nhiên).
 
+## Chơi trên điện thoại
+
+Mở link web bằng điện thoại rồi cài lên màn hình chính để chơi như app (toàn màn hình, có icon riêng):
+
+- **Android (Chrome):** bấm nút **Cài đặt** ở thanh dưới cùng của web, hoặc menu ⋮ > **Thêm vào màn hình chính**.
+- **iPhone (Safari):** bấm nút **Chia sẻ** > **Thêm vào MH chính**.
+
+Sau lần mở đầu tiên, web chơi được cả khi không có mạng. Nếu dùng Google Sheet thì lúc mất mạng web dùng bản sheet tải lần gần nhất. Màn hình được giữ sáng trong lúc chơi.
+
 ## Tạo Google Sheet nhập câu hỏi
 
 1. Tải `template/cau-hoi-truth-or-dare.xlsx` lên Google Drive, mở bằng Google Sheets (tab `CauHoi` có sẵn dropdown cho cột loại và mức độ, tab `HuongDan` ghi cách dùng).

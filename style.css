@@ -21,6 +21,24 @@
 * { box-sizing: border-box; }
 
 html, body { margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+button, label, .reel, .opener { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+
+.install-bar {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 20;
+  width: min(560px, 100%);
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--panel); border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 30px -10px rgba(0,0,0,.6);
+  font-size: .88rem; line-height: 1.35;
+}
+.install-bar span { flex: 1; }
+.install-bar .btn[hidden] { display: none; }
+.install-bar.hidden { display: none; }
+.install-bar:not(.hidden) ~ .toast { bottom: 96px; }
+body:has(.install-bar:not(.hidden)) .foot { padding-bottom: 110px; }
 
 body {
   min-height: 100dvh;

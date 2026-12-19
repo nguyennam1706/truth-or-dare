@@ -8,6 +8,7 @@
     players: "tod.players",
     levels: "tod.levels",
     sound: "tod.sound",
+    installDismissed: "tod.installDismissed",
   };
   const LEVEL_NAMES = { 1: "Nhẹ nhàng", 2: "Vừa", 3: "Cay" };
   const TYPE_NAMES = { truth: "Sự thật", dare: "Thử thách" };
@@ -58,6 +59,10 @@
     opener: $("opener"),
     openerBox: $("openerBox"),
     openerHint: $("openerHint"),
+    installBar: $("installBar"),
+    installText: $("installText"),
+    btnInstall: $("btnInstall"),
+    btnInstallClose: $("btnInstallClose"),
     sheetInput: $("sheetInput"),
     btnSaveSheet: $("btnSaveSheet"),
     btnResetSheet: $("btnResetSheet"),
@@ -650,6 +655,54 @@
     state.used.clear();
     toast("Đã xáo lại toàn bộ câu hỏi");
   });
+
+  // ---------- Mobile app (PWA) ----------
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+
+  const isStandalone = window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let installEvent = null;
+
+  function showInstallBar(text, canInstall) {
+    if (isStandalone || load(STORE.installDismissed, false)) return;
+    el.installText.textContent = text;
+    el.btnInstall.hidden = !canInstall;
+    el.installBar.classList.remove("hidden");
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installEvent = e;
+    showInstallBar("Cài lên màn hình chính để chơi như app, kể cả khi không có mạng.", true);
+  });
+  window.addEventListener("appinstalled", () => el.installBar.classList.add("hidden"));
+  if (isIOS) showInstallBar("Chơi như app: bấm nút Chia sẻ ⎋ ở thanh dưới rồi chọn “Thêm vào MH chính”.", false);
+
+  el.btnInstall.addEventListener("click", async () => {
+    if (!installEvent) return;
+    installEvent.prompt();
+    try { await installEvent.userChoice; } catch { /* ignore */ }
+    installEvent = null;
+    el.installBar.classList.add("hidden");
+  });
+  el.btnInstallClose.addEventListener("click", () => {
+    save(STORE.installDismissed, true);
+    el.installBar.classList.add("hidden");
+  });
+
+  let wakeLock = null;
+  async function keepAwake() {
+    if (!("wakeLock" in navigator) || wakeLock || document.visibilityState !== "visible") return;
+    try {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    } catch { wakeLock = null; }
+  }
+  document.addEventListener("click", keepAwake);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") keepAwake(); });
 
   renderPlayers();
   renderOdds();

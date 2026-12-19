@@ -6,7 +6,14 @@
   <title>Sự Thật hay Thử Thách</title>
   <meta name="description" content="Trò chơi Sự Thật hay Thử Thách (Truth or Dare) tiếng Việt, câu hỏi lấy từ Google Sheet.">
   <meta name="theme-color" content="#14111f">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Thật hay Thách">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -101,6 +108,14 @@
       </div>
     </form>
   </dialog>
+
+  <div id="installBar" class="install-bar hidden">
+    <span id="installText">Cài web lên màn hình chính để chơi như app, kể cả khi không có mạng.</span>
+    <div class="row">
+      <button type="button" id="btnInstall" class="btn small">Cài đặt</button>
+      <button type="button" id="btnInstallClose" class="btn ghost small" aria-label="Đóng">✕</button>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status"></div>
 
