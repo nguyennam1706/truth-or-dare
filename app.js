@@ -55,6 +55,9 @@
     reel: $("reel"),
     reelWindow: $("reelWindow"),
     reelStrip: $("reelStrip"),
+    opener: $("opener"),
+    openerBox: $("openerBox"),
+    openerHint: $("openerHint"),
     sheetInput: $("sheetInput"),
     btnSaveSheet: $("btnSaveSheet"),
     btnResetSheet: $("btnResetSheet"),
@@ -342,11 +345,22 @@
     return q;
   }
 
-  function randomFiller(type, levels) {
-    const level = weightedLevel(levels);
-    const pool = state.questions.filter((q) => q.type === type && q.level === level);
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
+  const CRATE_SVG = `<svg class="crate" viewBox="0 0 64 64" aria-hidden="true">
+    <g class="crate-body">
+      <rect x="10" y="27" width="44" height="31" rx="4" fill="currentColor"/>
+      <path d="M10 44h44v10a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#000" opacity=".2"/>
+      <rect x="28.5" y="27" width="7" height="31" fill="#fff" opacity=".28"/>
+      <text x="32" y="49" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" opacity=".9">?</text>
+    </g>
+    <g class="crate-lid">
+      <rect x="7" y="17" width="50" height="12" rx="3" fill="currentColor"/>
+      <rect x="7" y="17" width="50" height="12" rx="3" fill="#fff" opacity=".18"/>
+      <rect x="28.5" y="17" width="7" height="12" fill="#fff" opacity=".38"/>
+      <path d="M32 17c-4-8-13-9-13-3 0 4 8 4 13 3zM32 17c4-8 13-9 13-3 0 4-8 4-13 3z" fill="currentColor" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>
+    </g>
+  </svg>`;
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   function key(q) {
     return `${q.type}|${q.text}`;
@@ -366,23 +380,51 @@
     return html;
   }
 
-  function tilePreview(text) {
-    return text
-      .replace(/\{\s*ten\s*\}/gi, currentName())
-      .replace(/\{\s*nguoi_khac\s*\}/gi, "ai đó");
+  function makeTile(level) {
+    const tile = document.createElement("div");
+    tile.className = `tile r${level}`;
+    tile.innerHTML = `<div class="tile-box">${CRATE_SVG}</div><div class="tile-foot">${LEVEL_NAMES[level]}</div>`;
+    return tile;
   }
 
-  function makeTile(q) {
-    const tile = document.createElement("div");
-    tile.className = `tile r${q.level}`;
-    const text = document.createElement("div");
-    text.className = "tile-text";
-    text.textContent = tilePreview(q.text);
-    const foot = document.createElement("div");
-    foot.className = "tile-foot";
-    foot.textContent = LEVEL_NAMES[q.level];
-    tile.append(text, foot);
-    return tile;
+  let cancelOpen = null;
+
+  function openBox(q) {
+    const o = el.opener;
+    o.className = `opener r${q.level}`;
+    el.openerBox.innerHTML = CRATE_SVG;
+    el.openerHint.textContent = "Chạm để mở hộp";
+    o.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    o.focus({ preventScroll: true });
+    return new Promise((resolve) => {
+      const detach = () => {
+        o.removeEventListener("click", go);
+        o.removeEventListener("keydown", onKey);
+        cancelOpen = null;
+      };
+      cancelOpen = () => { detach(); resolve(false); };
+      const go = async () => {
+        detach();
+        audio.unlock();
+        el.openerHint.textContent = "";
+        o.classList.add("shaking");
+        const shakeMs = REDUCED_MOTION ? 150 : q.level === 3 ? 1200 : q.level === 2 ? 900 : 650;
+        const rattle = setInterval(() => audio.rattle(), 90);
+        await wait(shakeMs);
+        clearInterval(rattle);
+        o.classList.remove("shaking");
+        o.classList.add("open");
+        audio.win(q.level);
+        if (navigator.vibrate) navigator.vibrate(q.level === 3 ? [40, 60, 90] : 30);
+        await wait(REDUCED_MOTION ? 100 : 700);
+        resolve(true);
+      };
+      const onKey = (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+      };
+      o.addEventListener("click", go);
+      o.addEventListener("keydown", onKey);
+    });
   }
 
   function stripX() {
@@ -406,6 +448,7 @@
     state.spinning = true;
     setChoicesEnabled(false);
     el.card.classList.add("hidden");
+    el.opener.classList.add("hidden");
     audio.unlock();
 
     const strip = el.reelStrip;
@@ -413,7 +456,7 @@
     strip.style.transition = "none";
     strip.style.transform = "translate3d(0,0,0)";
     for (let i = 0; i < REEL_TILES; i++) {
-      strip.append(makeTile(i === REEL_WIN ? winner : randomFiller(type, levels)));
+      strip.append(makeTile(i === REEL_WIN ? winner.level : weightedLevel(levels)));
     }
     el.reel.classList.remove("hidden", "done");
     el.reel.classList.toggle("dare", type === "dare");
@@ -472,10 +515,11 @@
     el.reel.removeEventListener("click", skip);
     tiles[REEL_WIN].classList.add("win");
     el.reel.classList.add("done");
-    audio.win(winner.level);
-    if (navigator.vibrate) navigator.vibrate(winner.level === 3 ? [40, 60, 90] : 30);
+    audio.land();
 
-    showCard(winner);
+    const opened = await openBox(winner);
+    el.opener.classList.add("hidden");
+    if (opened) showCard(winner);
     state.spinning = false;
     setChoicesEnabled(true);
   }
@@ -490,8 +534,10 @@
   }
 
   function hideCard() {
+    if (cancelOpen) cancelOpen();
     el.card.classList.add("hidden");
     el.reel.classList.add("hidden");
+    el.opener.classList.add("hidden");
     state.current = null;
   }
 
@@ -531,7 +577,17 @@
       const notes = { 1: [523, 659], 2: [523, 659, 784], 3: [523, 659, 784, 1047, 1319] }[level];
       notes.forEach((f, i) => blip(f, now + i * 0.09, 0.28, 0.07, "triangle"));
     }
-    return { unlock, tick, win };
+    function land() {
+      if (!state.sound || !ctx) return;
+      const now = ctx.currentTime;
+      blip(160, now, 0.18, 0.12, "sine");
+      blip(320, now, 0.08, 0.05, "triangle");
+    }
+    function rattle() {
+      if (!state.sound || !ctx) return;
+      blip(220 + Math.random() * 180, ctx.currentTime, 0.05, 0.05, "square");
+    }
+    return { unlock, tick, win, land, rattle };
   })();
 
   function renderSound() {
