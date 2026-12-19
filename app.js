@@ -7,17 +7,28 @@
     sheet: "tod.sheetUrl",
     players: "tod.players",
     levels: "tod.levels",
+    sound: "tod.sound",
   };
   const LEVEL_NAMES = { 1: "Nhẹ nhàng", 2: "Vừa", 3: "Cay" };
   const TYPE_NAMES = { truth: "Sự thật", dare: "Thử thách" };
+  const WEIGHTS = (() => {
+    const w = Object.assign({ 1: 60, 2: 30, 3: 10 }, CONFIG.rarityWeights || {});
+    [1, 2, 3].forEach((l) => { w[l] = Math.max(0, Number(w[l]) || 0); });
+    return w;
+  })();
+  const REEL_TILES = 56;
+  const REEL_WIN = 48;
+  const REDUCED_MOTION = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   const state = {
     questions: [],
     players: load(STORE.players, []),
     turn: 0,
-    levels: new Set(load(STORE.levels, [1, 2])),
+    levels: new Set(load(STORE.levels, [1, 2, 3])),
     used: new Set(),
     current: null,
+    spinning: false,
+    sound: load(STORE.sound, true),
   };
 
   const $ = (id) => document.getElementById(id);
@@ -40,6 +51,10 @@
     status: $("status"),
     settings: $("settings"),
     btnSettings: $("btnSettings"),
+    btnSound: $("btnSound"),
+    reel: $("reel"),
+    reelWindow: $("reelWindow"),
+    reelStrip: $("reelStrip"),
     sheetInput: $("sheetInput"),
     btnSaveSheet: $("btnSaveSheet"),
     btnResetSheet: $("btnResetSheet"),
@@ -280,21 +295,57 @@
   function setChoicesEnabled(on) {
     el.btnTruth.disabled = !on;
     el.btnDare.disabled = !on;
+    el.btnReroll.disabled = !on;
+    el.btnNext.disabled = !on;
+    el.btnRandomPlayer.disabled = !on;
   }
 
-  function pickQuestion(type) {
-    const pool = state.questions.filter((q) => q.type === type && state.levels.has(q.level));
+  function availableLevels(type) {
+    return [1, 2, 3].filter((l) => state.levels.has(l) && state.questions.some((q) => q.type === type && q.level === l));
+  }
+
+  function weightedLevel(levels) {
+    if (!levels.length) return null;
+    const total = levels.reduce((s, l) => s + WEIGHTS[l], 0);
+    if (total <= 0) return levels[Math.floor(Math.random() * levels.length)];
+    let r = Math.random() * total;
+    for (const l of levels) {
+      r -= WEIGHTS[l];
+      if (r < 0) return l;
+    }
+    return levels[levels.length - 1];
+  }
+
+  function renderOdds() {
+    const on = [1, 2, 3].filter((l) => state.levels.has(l));
+    const total = on.reduce((s, l) => s + WEIGHTS[l], 0);
+    el.levels.querySelectorAll("[data-odds]").forEach((node) => {
+      const l = Number(node.dataset.odds);
+      if (!state.levels.has(l)) { node.textContent = ""; return; }
+      const pct = total > 0 ? (WEIGHTS[l] / total) * 100 : 100 / on.length;
+      node.textContent = `${pct < 10 && pct % 1 ? pct.toFixed(1) : Math.round(pct)}%`;
+    });
+  }
+
+  function pickQuestion(type, level) {
+    const pool = state.questions.filter((q) => q.type === type && q.level === level);
     if (!pool.length) return null;
     let fresh = pool.filter((q) => !state.used.has(key(q)));
     if (!fresh.length) {
       pool.forEach((q) => state.used.delete(key(q)));
       fresh = pool.filter((q) => !state.current || key(q) !== key(state.current));
       if (!fresh.length) fresh = pool;
-      toast(`Đã dùng hết câu ${TYPE_NAMES[type].toLowerCase()}, bắt đầu vòng mới`);
+      toast(`Đã dùng hết câu ${TYPE_NAMES[type].toLowerCase()} mức ${LEVEL_NAMES[level].toLowerCase()}, xáo lại`);
     }
     const q = fresh[Math.floor(Math.random() * fresh.length)];
     state.used.add(key(q));
     return q;
+  }
+
+  function randomFiller(type, levels) {
+    const level = weightedLevel(levels);
+    const pool = state.questions.filter((q) => q.type === type && q.level === level);
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 
   function key(q) {
@@ -315,32 +366,177 @@
     return html;
   }
 
-  function showQuestion(type) {
+  function tilePreview(text) {
+    return text
+      .replace(/\{\s*ten\s*\}/gi, currentName())
+      .replace(/\{\s*nguoi_khac\s*\}/gi, "ai đó");
+  }
+
+  function makeTile(q) {
+    const tile = document.createElement("div");
+    tile.className = `tile r${q.level}`;
+    const text = document.createElement("div");
+    text.className = "tile-text";
+    text.textContent = tilePreview(q.text);
+    const foot = document.createElement("div");
+    foot.className = "tile-foot";
+    foot.textContent = LEVEL_NAMES[q.level];
+    tile.append(text, foot);
+    return tile;
+  }
+
+  function stripX() {
+    const t = getComputedStyle(el.reelStrip).transform;
+    return t && t !== "none" ? new DOMMatrixReadOnly(t).m41 : 0;
+  }
+
+  async function spin(type) {
+    if (state.spinning) return;
     if (!state.levels.size) {
       toast("Hãy chọn ít nhất một mức độ");
       return;
     }
-    const q = pickQuestion(type);
-    if (!q) {
+    const levels = availableLevels(type);
+    if (!levels.length) {
       toast(`Không có câu ${TYPE_NAMES[type].toLowerCase()} nào ở mức độ đã chọn`);
       return;
     }
+    const winner = pickQuestion(type, weightedLevel(levels));
+
+    state.spinning = true;
+    setChoicesEnabled(false);
+    el.card.classList.add("hidden");
+    audio.unlock();
+
+    const strip = el.reelStrip;
+    strip.innerHTML = "";
+    strip.style.transition = "none";
+    strip.style.transform = "translate3d(0,0,0)";
+    for (let i = 0; i < REEL_TILES; i++) {
+      strip.append(makeTile(i === REEL_WIN ? winner : randomFiller(type, levels)));
+    }
+    el.reel.classList.remove("hidden", "done");
+    el.reel.classList.toggle("dare", type === "dare");
+    el.reel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+    const tiles = strip.children;
+    const tileW = tiles[0].offsetWidth;
+    const step = tiles[1].offsetLeft - tiles[0].offsetLeft;
+    const viewW = el.reelWindow.clientWidth;
+    const jitter = (Math.random() * 2 - 1) * tileW * 0.38;
+    const target = -(REEL_WIN * step + tileW / 2 - viewW / 2 + jitter);
+    const duration = REDUCED_MOTION ? 900 : 5200 + Math.random() * 900;
+
+    void strip.offsetWidth;
+    strip.style.transition = `transform ${duration}ms cubic-bezier(.1,.68,.12,1)`;
+    strip.style.transform = `translate3d(${target}px,0,0)`;
+
+    let lastIndex = -1;
+    let ticking = true;
+    const center = viewW / 2;
+    const tick = () => {
+      if (!ticking) return;
+      const idx = Math.floor((center - stripX()) / step);
+      if (idx !== lastIndex) {
+        if (lastIndex !== -1) audio.tick();
+        lastIndex = idx;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+
+    const skip = () => {
+      const x = stripX();
+      strip.style.transition = "none";
+      strip.style.transform = `translate3d(${x}px,0,0)`;
+      void strip.offsetWidth;
+      strip.style.transition = "transform 450ms cubic-bezier(.2,.8,.3,1)";
+      strip.style.transform = `translate3d(${target}px,0,0)`;
+    };
+    el.reel.addEventListener("click", skip, { once: true });
+
+    await new Promise((resolve) => {
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        strip.removeEventListener("transitionend", onEnd);
+        resolve();
+      };
+      const onEnd = (e) => { if (e.target === strip && e.propertyName === "transform") finish(); };
+      strip.addEventListener("transitionend", onEnd);
+      setTimeout(finish, duration + 600);
+    });
+
+    ticking = false;
+    el.reel.removeEventListener("click", skip);
+    tiles[REEL_WIN].classList.add("win");
+    el.reel.classList.add("done");
+    audio.win(winner.level);
+    if (navigator.vibrate) navigator.vibrate(winner.level === 3 ? [40, 60, 90] : 30);
+
+    showCard(winner);
+    state.spinning = false;
+    setChoicesEnabled(true);
+  }
+
+  function showCard(q) {
     state.current = q;
-    el.card.classList.toggle("dare", type === "dare");
-    el.cardType.textContent = TYPE_NAMES[type];
+    el.card.className = `card r${q.level}${q.type === "dare" ? " dare" : ""}`;
+    el.cardType.textContent = TYPE_NAMES[q.type];
     el.cardLevel.textContent = LEVEL_NAMES[q.level];
     el.cardText.innerHTML = fillPlaceholders(q.text);
-    el.card.classList.remove("hidden");
-    // restart animation
-    el.card.style.animation = "none";
-    void el.card.offsetWidth;
-    el.card.style.animation = "";
     el.card.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function hideCard() {
     el.card.classList.add("hidden");
+    el.reel.classList.add("hidden");
     state.current = null;
+  }
+
+  // ---------- Sound ----------
+
+  const audio = (() => {
+    let ctx = null;
+    let lastTick = 0;
+    function unlock() {
+      if (!state.sound) return;
+      try {
+        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === "suspended") ctx.resume();
+      } catch { ctx = null; }
+    }
+    function blip(freq, at, len, vol, wave = "square") {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = wave;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol, at);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(at);
+      osc.stop(at + len + 0.02);
+    }
+    function tick() {
+      if (!state.sound || !ctx) return;
+      const now = ctx.currentTime;
+      if (now - lastTick < 0.03) return;
+      lastTick = now;
+      blip(1500, now, 0.03, 0.035);
+    }
+    function win(level) {
+      if (!state.sound || !ctx) return;
+      const now = ctx.currentTime;
+      const notes = { 1: [523, 659], 2: [523, 659, 784], 3: [523, 659, 784, 1047, 1319] }[level];
+      notes.forEach((f, i) => blip(f, now + i * 0.09, 0.28, 0.07, "triangle"));
+    }
+    return { unlock, tick, win };
+  })();
+
+  function renderSound() {
+    el.btnSound.textContent = state.sound ? "🔊" : "🔇";
+    el.btnSound.setAttribute("aria-pressed", String(state.sound));
   }
 
   // ---------- Events ----------
@@ -358,12 +554,19 @@
       const v = Number(cb.value);
       if (cb.checked) state.levels.add(v); else state.levels.delete(v);
       save(STORE.levels, [...state.levels]);
+      renderOdds();
     });
   });
 
-  el.btnTruth.addEventListener("click", () => showQuestion("truth"));
-  el.btnDare.addEventListener("click", () => showQuestion("dare"));
-  el.btnReroll.addEventListener("click", () => state.current && showQuestion(state.current.type));
+  el.btnTruth.addEventListener("click", () => spin("truth"));
+  el.btnDare.addEventListener("click", () => spin("dare"));
+  el.btnReroll.addEventListener("click", () => state.current && spin(state.current.type));
+  el.btnSound.addEventListener("click", () => {
+    state.sound = !state.sound;
+    save(STORE.sound, state.sound);
+    renderSound();
+    if (state.sound) audio.unlock();
+  });
   el.btnNext.addEventListener("click", nextPlayer);
   el.btnRandomPlayer.addEventListener("click", randomPlayer);
 
@@ -393,5 +596,7 @@
   });
 
   renderPlayers();
+  renderOdds();
+  renderSound();
   loadQuestions();
 })();

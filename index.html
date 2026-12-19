@@ -12,7 +12,10 @@
 <body>
   <header class="top">
     <h1><span class="t">Sự Thật</span> <small>hay</small> <span class="d">Thử Thách</span></h1>
-    <button id="btnSettings" class="icon-btn" aria-label="Cài đặt" title="Cài đặt">⚙️</button>
+    <div class="top-actions">
+      <button id="btnSound" class="icon-btn" aria-label="Bật/tắt âm thanh" title="Âm thanh">🔊</button>
+      <button id="btnSettings" class="icon-btn" aria-label="Cài đặt" title="Cài đặt">⚙️</button>
+    </div>
   </header>
 
   <main>
@@ -29,11 +32,11 @@
     </section>
 
     <section class="panel">
-      <div class="panel-head"><h2>Mức độ</h2></div>
+      <div class="panel-head"><h2>Mức độ</h2><span class="muted small">tỉ lệ ra khi quay</span></div>
       <div class="levels" id="levels">
-        <label><input type="checkbox" value="1" checked><span>Nhẹ nhàng</span></label>
-        <label><input type="checkbox" value="2" checked><span>Vừa</span></label>
-        <label><input type="checkbox" value="3"><span>Cay 🌶️</span></label>
+        <label class="r1"><input type="checkbox" value="1" checked><span><i class="dot"></i>Nhẹ nhàng<em data-odds="1"></em></span></label>
+        <label class="r2"><input type="checkbox" value="2" checked><span><i class="dot"></i>Vừa<em data-odds="2"></em></span></label>
+        <label class="r3"><input type="checkbox" value="3" checked><span><i class="dot"></i>Cay<em data-odds="3"></em></span></label>
       </div>
     </section>
 
@@ -49,6 +52,13 @@
         <button id="btnDare" class="choice dare">THỬ THÁCH</button>
       </div>
 
+      <div id="reel" class="reel hidden" title="Chạm để quay nhanh">
+        <div class="reel-window" id="reelWindow">
+          <div class="reel-strip" id="reelStrip"></div>
+        </div>
+        <div class="reel-marker" aria-hidden="true"></div>
+      </div>
+
       <article id="card" class="card hidden" aria-live="polite">
         <div class="card-meta">
           <span id="cardType" class="badge"></span>
@@ -56,7 +66,7 @@
         </div>
         <p id="cardText" class="card-text"></p>
         <div class="card-actions">
-          <button id="btnReroll" class="btn ghost">Đổi câu khác</button>
+          <button id="btnReroll" class="btn ghost">Quay lại</button>
           <button id="btnNext" class="btn">Lượt tiếp →</button>
         </div>
       </article>

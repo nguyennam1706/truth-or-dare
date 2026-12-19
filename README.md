@@ -5,7 +5,9 @@ Web chơi Truth or Dare tiếng Việt, chạy tĩnh trên GitHub Pages. Câu h�
 ## Tính năng
 
 - Thêm/xoá người chơi, tự xoay lượt hoặc chọn ngẫu nhiên. Danh sách được lưu trên trình duyệt.
-- 3 mức độ: Nhẹ nhàng, Vừa, Cay — chọn nhiều mức cùng lúc.
+- Vòng quay kiểu mở hòm: bấm Sự thật / Thử thách, dải câu hỏi chạy ngang rồi dừng ở câu trúng. Chạm vào vòng để quay nhanh.
+- 3 mức độ theo màu độ hiếm: xanh lá = Nhẹ nhàng, tím = Vừa, vàng = Cay. Mức độ do vòng quay quyết định theo tỉ lệ trong `config.js` (`rarityWeights`, mặc định 60 / 30 / 10). Tắt mức nào thì mức đó không ra, tỉ lệ được chia lại cho các mức còn lại.
+- Có âm thanh tick khi quay, tắt/bật bằng nút 🔊.
 - Không lặp câu cho đến khi dùng hết bộ câu hỏi của loại đó.
 - Biến trong nội dung: `{ten}` (người đang chơi), `{nguoi_khac}` (một người chơi khác ngẫu nhiên).
 
