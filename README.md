@@ -1,0 +1,41 @@
+# Sự Thật hay Thử Thách
+
+Web chơi Truth or Dare tiếng Việt, chạy tĩnh trên GitHub Pages. Câu hỏi lấy từ Google Sheet, nếu không có sheet thì dùng `questions.csv` đi kèm.
+
+## Tính năng
+
+- Thêm/xoá người chơi, tự xoay lượt hoặc chọn ngẫu nhiên. Danh sách được lưu trên trình duyệt.
+- 3 mức độ: Nhẹ nhàng, Vừa, Cay — chọn nhiều mức cùng lúc.
+- Không lặp câu cho đến khi dùng hết bộ câu hỏi của loại đó.
+- Biến trong nội dung: `{ten}` (người đang chơi), `{nguoi_khac}` (một người chơi khác ngẫu nhiên).
+
+## Tạo Google Sheet nhập câu hỏi
+
+1. Tải `template/cau-hoi-truth-or-dare.xlsx` lên Google Drive, mở bằng Google Sheets (tab `CauHoi` có sẵn dropdown cho cột loại và mức độ, tab `HuongDan` ghi cách dùng).
+2. Cấu trúc tab đầu tiên:
+
+   | loai | muc_do | noi_dung |
+   |---|---|---|
+   | Sự thật | Nhẹ | Điều bạn sợ nhất hồi nhỏ là gì? |
+   | Thử thách | Cay | Cho {nguoi_khac} lướt điện thoại của bạn trong 1 phút. |
+
+3. Chia sẻ > Quyền truy cập chung: **Bất kỳ ai có đường liên kết – Người xem**.
+4. Kết nối với web theo một trong hai cách:
+   - Dán link sheet vào `sheetUrl` trong `config.js` rồi commit — mọi người truy cập đều dùng sheet này.
+   - Hoặc trên web bấm ⚙️, dán link, bấm “Lưu & tải lại” — chỉ áp dụng cho trình duyệt đó.
+
+Web đọc tab đầu tiên của sheet; muốn đọc tab khác thì dùng link có `#gid=...` của tab đó. Link “Tệp > Chia sẻ > Xuất bản lên web” cũng dùng được. Sửa sheet xong chỉ cần tải lại trang.
+
+## Deploy lên GitHub Pages
+
+1. Push repo lên GitHub (nhánh `main`).
+2. Settings > Pages > Build and deployment: Source = **Deploy from a branch**, Branch = `main`, thư mục `/ (root)`.
+3. Sau khoảng 1 phút web chạy tại `https://<username>.github.io/<tên-repo>/`.
+
+## Chạy thử trên máy
+
+```bash
+python3 -m http.server 8000
+```
+
+Mở http://localhost:8000 (mở trực tiếp file `index.html` sẽ không tải được CSV do trình duyệt chặn `file://`).
