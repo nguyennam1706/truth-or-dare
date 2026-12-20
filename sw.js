@@ -1,10 +1,11 @@
-const CACHE = "tod-v3";
+const CACHE = "tod-v4";
 const SHELL = [
   "./",
   "index.html",
   "style.css",
   "app.js",
   "config.js",
+  "cat-art.js",
   "questions.csv",
   "manifest.webmanifest",
   "icons/icon-192.png",

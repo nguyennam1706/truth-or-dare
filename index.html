@@ -62,9 +62,27 @@
       <div class="choices">
         <button id="btnTruth" class="choice truth">SỰ THẬT</button>
         <button id="btnDare" class="choice dare">THỬ THÁCH</button>
-        <button id="btnDrink" class="choice drink">🍺 QUAY HỘP</button>
+        <button id="btnDrink" class="choice drink">🃏 RÚT BÀI</button>
       </div>
       <p class="drink-note muted small">Làm thử thách hoặc uống phạt. Uống có trách nhiệm, đã uống thì không lái xe.</p>
+
+      <div id="deckStage" class="deck-stage">
+        <div id="deckTable" class="deck-table">
+          <div class="deck-rays" aria-hidden="true"></div>
+          <div id="deck" class="deck" role="button" tabindex="0" aria-label="Rút bài"></div>
+          <div id="dealt" class="pcard dealt hidden" role="button" tabindex="0" aria-label="Lật bài">
+            <div class="pcard-inner">
+              <div class="pcard-face pcard-back"></div>
+              <div class="pcard-face pcard-front" id="dealtFront"></div>
+            </div>
+          </div>
+        </div>
+        <p id="deckHint" class="deck-hint">Chạm vào bộ bài hoặc bấm Rút bài</p>
+        <div id="deckActions" class="deck-actions hidden">
+          <button id="btnRedeal" class="btn ghost">Rút lá khác</button>
+          <button id="btnNextDrink" class="btn">Lượt tiếp →</button>
+        </div>
+      </div>
 
       <div id="reel" class="reel hidden" title="Chạm để quay nhanh">
         <div class="reel-window" id="reelWindow">
@@ -128,6 +146,7 @@
   <div id="toast" class="toast" role="status"></div>
 
   <script src="config.js"></script>
+  <script src="cat-art.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

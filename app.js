@@ -50,6 +50,15 @@
     btnDrink: $("btnDrink"),
     modes: $("modes"),
     cardPenalty: $("cardPenalty"),
+    deckTable: $("deckTable"),
+    deck: $("deck"),
+    dealt: $("dealt"),
+    dealtFront: $("dealtFront"),
+    deckHint: $("deckHint"),
+    deckActions: $("deckActions"),
+    deckStage: $("deckStage"),
+    btnRedeal: $("btnRedeal"),
+    btnNextDrink: $("btnNextDrink"),
     card: $("card"),
     cardType: $("cardType"),
     cardLevel: $("cardLevel"),
@@ -329,6 +338,9 @@
     el.btnNext.disabled = !on;
     el.btnRandomPlayer.disabled = !on;
     el.btnDrink.disabled = !on;
+    el.btnRedeal.disabled = !on;
+    el.btnNextDrink.disabled = !on;
+    el.deck.classList.toggle("busy", !on);
     el.modes.querySelectorAll("button").forEach((b) => { b.disabled = !on; });
   }
 
@@ -563,8 +575,118 @@
     el.card.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
+  // ---------- Deck (Drinking) ----------
+
+  const ART = window.CAT_ART;
+  const DECK_SIZE = 7;
+  let deckReady = false;
+
+  function buildDeck() {
+    if (deckReady || !ART) return;
+    document.documentElement.style.setProperty(
+      "--card-back", `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(ART.back)}")`
+    );
+    for (let i = 0; i < DECK_SIZE; i++) {
+      const c = document.createElement("div");
+      c.className = "pcard deck-card";
+      c.style.setProperty("--i", i);
+      el.deck.append(c);
+    }
+    deckReady = true;
+  }
+
+  function renderFront(q) {
+    const text = fillPlaceholders(q.text);
+    el.dealtFront.className = `pcard-face pcard-front r${q.level}`;
+    el.dealtFront.innerHTML = `
+      <div class="pc-corner tl"><b>${q.level}</b><span>🐾</span></div>
+      <div class="pc-art">${ART ? ART.front[q.level] : ""}</div>
+      <div class="pc-title">${ART ? ART.names[q.level] : LEVEL_NAMES[q.level]}</div>
+      <p class="pc-text${q.text.length > 95 ? " long" : ""}"><span>${text}</span></p>
+      <div class="pc-penalty">🍺 Không làm: uống ${escapeHtml(String(PENALTY[q.level]))}</div>
+      <div class="pc-corner br"><b>${q.level}</b><span>🐾</span></div>`;
+  }
+
+  function waitTap(target) {
+    return new Promise((resolve) => {
+      const detach = () => {
+        target.removeEventListener("click", go);
+        target.removeEventListener("keydown", onKey);
+        cancelOpen = null;
+      };
+      const go = () => { detach(); resolve(true); };
+      const onKey = (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+      };
+      cancelOpen = () => { detach(); resolve(false); };
+      target.addEventListener("click", go);
+      target.addEventListener("keydown", onKey);
+    });
+  }
+
+  function resetDeck() {
+    el.deckTable.className = "deck-table";
+    el.dealt.classList.add("hidden");
+    el.dealt.classList.remove("flipped", "dealing");
+    el.deckActions.classList.add("hidden");
+    el.deckHint.textContent = "Chạm vào bộ bài hoặc bấm Rút bài";
+  }
+
+  async function drawCard() {
+    if (state.spinning) return;
+    if (!state.levels.size) {
+      toast("Hãy chọn ít nhất một mức độ");
+      return;
+    }
+    const levels = availableLevels("drink");
+    if (!levels.length) {
+      toast("Không có thử thách Drinking nào ở mức độ đã chọn");
+      return;
+    }
+    buildDeck();
+    const q = pickQuestion("drink", weightedLevel(levels));
+    state.spinning = true;
+    setChoicesEnabled(false);
+    audio.unlock();
+    resetDeck();
+    el.deckStage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+    el.deckHint.textContent = "Đang tráo bài…";
+    el.deckTable.classList.add("shuffling");
+    const riffle = setInterval(() => audio.riffle(), 55);
+    await wait(REDUCED_MOTION ? 200 : 1450);
+    clearInterval(riffle);
+    el.deckTable.classList.remove("shuffling");
+
+    renderFront(q);
+    el.deckTable.classList.add("dealt-out", `r${q.level}`);
+    el.dealt.classList.remove("hidden");
+    el.dealt.classList.add("dealing");
+    audio.land();
+    await wait(REDUCED_MOTION ? 50 : 600);
+    el.dealt.classList.remove("dealing");
+
+    el.deckHint.textContent = "Chạm vào lá bài để lật";
+    el.dealt.focus({ preventScroll: true });
+    const flipped = await waitTap(el.dealt);
+    if (flipped) {
+      el.dealt.classList.add("flipped");
+      el.deckTable.classList.add("revealed");
+      audio.win(q.level);
+      if (navigator.vibrate) navigator.vibrate(q.level === 3 ? [40, 60, 90] : 30);
+      await wait(REDUCED_MOTION ? 50 : 700);
+      state.current = q;
+      el.deckHint.textContent = "";
+      el.deckActions.classList.remove("hidden");
+      el.deckActions.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    state.spinning = false;
+    setChoicesEnabled(true);
+  }
+
   function hideCard() {
     if (cancelOpen) cancelOpen();
+    resetDeck();
     el.card.classList.add("hidden");
     el.reel.classList.add("hidden");
     el.opener.classList.add("hidden");
@@ -613,11 +735,15 @@
       blip(160, now, 0.18, 0.12, "sine");
       blip(320, now, 0.08, 0.05, "triangle");
     }
+    function riffle() {
+      if (!state.sound || !ctx) return;
+      blip(2400 + Math.random() * 1600, ctx.currentTime, 0.018, 0.025, "square");
+    }
     function rattle() {
       if (!state.sound || !ctx) return;
       blip(220 + Math.random() * 180, ctx.currentTime, 0.05, 0.05, "square");
     }
-    return { unlock, tick, win, land, rattle };
+    return { unlock, tick, win, land, rattle, riffle };
   })();
 
   function renderSound() {
@@ -646,7 +772,13 @@
 
   el.btnTruth.addEventListener("click", () => spin("truth"));
   el.btnDare.addEventListener("click", () => spin("dare"));
-  el.btnDrink.addEventListener("click", () => spin("drink"));
+  el.btnDrink.addEventListener("click", drawCard);
+  el.btnRedeal.addEventListener("click", drawCard);
+  el.btnNextDrink.addEventListener("click", nextPlayer);
+  el.deck.addEventListener("click", drawCard);
+  el.deck.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); drawCard(); }
+  });
   el.modes.querySelectorAll("button").forEach((b) => {
     b.addEventListener("click", () => { if (b.dataset.mode !== state.mode) setMode(b.dataset.mode); });
   });
@@ -736,6 +868,7 @@
   renderPlayers();
   renderOdds();
   renderSound();
+  buildDeck();
   setMode(state.mode);
   loadQuestions();
 })();

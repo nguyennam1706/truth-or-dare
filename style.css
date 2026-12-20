@@ -301,6 +301,141 @@ body.mode-drink .modes button[aria-pressed="true"] { background: linear-gradient
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .link-btn:disabled { opacity: .4; cursor: not-allowed; }
 
+/* ---------- Deck of cat cards (Drinking) ---------- */
+
+.deck-stage { display: none; margin-top: 14px; }
+body.mode-drink .deck-stage { display: block; }
+
+.deck-table {
+  --cw: min(232px, 64vw);
+  --ch: calc(var(--cw) * 1.4);
+  position: relative; height: calc(var(--ch) + 28px);
+  border-radius: var(--radius); overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c, #2e6b45) 22%, transparent), transparent 65%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.02) 0 6px, transparent 6px 12px),
+    #173326;
+  border: 1px solid #24503a;
+  box-shadow: inset 0 0 40px rgba(0,0,0,.55);
+  perspective: 1100px;
+}
+.deck-rays {
+  position: absolute; inset: -60%; opacity: 0; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c) 40%, transparent) 0 9deg, transparent 9deg 22deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 55%);
+          mask-image: radial-gradient(circle, #000 0, transparent 55%);
+  transition: opacity .4s ease;
+}
+.deck-table.revealed .deck-rays { opacity: 1; animation: rays 8s linear infinite; }
+
+.pcard {
+  position: absolute; left: 50%; top: 14px;
+  width: var(--cw); height: var(--ch); margin-left: calc(var(--cw) / -2);
+  border-radius: 14px;
+}
+.deck { position: absolute; inset: 0; cursor: pointer; outline: none; transition: transform .45s ease, opacity .45s ease; }
+.deck.busy { cursor: default; }
+.deck:focus-visible .deck-card:last-child { box-shadow: 0 0 0 3px var(--r3); }
+.deck-card {
+  background: var(--card-back) center / cover no-repeat, #2a1d4a;
+  box-shadow: 0 2px 4px rgba(0,0,0,.35);
+  transform: translate(calc(var(--i) * -1px), calc(var(--i) * -1.5px));
+}
+.deck-card:last-child { box-shadow: 0 12px 28px -8px rgba(0,0,0,.7); }
+
+.deck-table.shuffling .deck-card:nth-child(odd) { animation: riffle-l .48s ease-in-out 3; }
+.deck-table.shuffling .deck-card:nth-child(even) { animation: riffle-r .48s ease-in-out 3; }
+.deck-table.shuffling .deck-card:nth-child(3n) { animation-delay: .06s; }
+@keyframes riffle-l {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  40% { transform: translate(-58%, 6px) rotate(-12deg); }
+  60% { transform: translate(-58%, 6px) rotate(-12deg); z-index: 2; }
+}
+@keyframes riffle-r {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  40% { transform: translate(58%, 6px) rotate(12deg); }
+  60% { transform: translate(58%, 6px) rotate(12deg); }
+}
+
+.deck-table.dealt-out .deck { transform: translate(-36%, 18%) scale(.42); opacity: .55; }
+
+.dealt { cursor: pointer; outline: none; z-index: 3; }
+.dealt.hidden { display: none; }
+.dealt.dealing { animation: deal .6s cubic-bezier(.2,.8,.25,1); }
+@keyframes deal {
+  from { transform: translate(-36%, 18%) scale(.42) rotate(-8deg); }
+  to   { transform: none; }
+}
+.dealt:not(.flipped) .pcard-inner { animation: hover-card 1.8s ease-in-out .6s infinite; }
+@keyframes hover-card { 50% { transform: translateY(-5px) rotate(.6deg); } }
+.dealt:focus-visible .pcard-face { box-shadow: 0 0 0 3px var(--r3); }
+
+.pcard-inner {
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,.9,.3,1.1);
+}
+.dealt.flipped .pcard-inner { transform: rotateY(180deg); animation: none; }
+.pcard-face {
+  position: absolute; inset: 0; border-radius: 14px; overflow: hidden;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  box-shadow: 0 16px 34px -10px rgba(0,0,0,.75);
+}
+.pcard-back { background: var(--card-back) center / cover no-repeat, #2a1d4a; }
+
+.pcard-front {
+  transform: rotateY(180deg);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 14px 24px;
+  background: linear-gradient(170deg, #fffaf2, #f4e8d8);
+  color: #2a1d3a;
+  border: 6px solid var(--c);
+}
+.dealt.flipped .pcard-face.pcard-front { box-shadow: 0 0 0 2px var(--c), 0 0 34px color-mix(in srgb, var(--c) 70%, transparent), 0 16px 34px -10px rgba(0,0,0,.75); }
+.pcard-front.r3::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 45%, transparent 60%);
+  background-size: 250% 100%; animation: foil 2.6s ease-in-out infinite;
+}
+@keyframes foil { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+.pc-art {
+  width: 100%; height: 36%; display: grid; place-items: center; border-radius: 10px;
+  background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--c) 32%, #fff), transparent 72%);
+}
+.pc-art svg { width: 82%; height: 100%; }
+.pc-title {
+  margin-top: 4px; font-size: .74rem; font-weight: 900; letter-spacing: 1.4px; text-transform: uppercase;
+  color: color-mix(in srgb, var(--c) 60%, #1a1024);
+}
+.pc-text {
+  flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
+  margin: 6px 0; font-size: clamp(.86rem, 3.9vw, .98rem); font-weight: 650; line-height: 1.33;
+}
+.pc-text.long { font-size: clamp(.8rem, 3.5vw, .88rem); }
+.pc-text b { color: color-mix(in srgb, var(--c) 55%, #1a1024); }
+.pc-penalty {
+  max-width: 100%; text-align: center; padding: 6px 14px; border-radius: 999px; white-space: nowrap;
+  font-size: .78rem; font-weight: 800; background: var(--c); color: #1a1024;
+}
+.pcard-front.r2 .pc-penalty { color: #fff; }
+.pc-corner {
+  position: absolute; display: flex; flex-direction: column; align-items: center; line-height: 1;
+  font-size: .62rem; color: color-mix(in srgb, var(--c) 65%, #1a1024);
+}
+.pc-corner b { font-size: .95rem; font-weight: 900; }
+.pc-corner.tl { top: 7px; left: 8px; }
+.pc-corner.br { bottom: 7px; right: 8px; transform: rotate(180deg); }
+
+.deck-hint { text-align: center; margin: 10px 0 0; color: var(--muted); font-weight: 600; min-height: 1.3em; }
+.deck-actions { display: flex; gap: 8px; margin-top: 12px; }
+.deck-actions .btn { flex: 1; }
+.deck-actions.hidden { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-table.shuffling .deck-card, .dealt.dealing, .dealt:not(.flipped) .pcard-inner,
+  .pcard-front.r3::after, .deck-table.revealed .deck-rays { animation: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reel, .card, .opener, .opener-box, .opener-hint, .opener.open .opener-rays, .opener.open::after { animation: none; }
 }
