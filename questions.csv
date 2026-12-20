@@ -32,7 +32,7 @@ Sự thật,Cay,Điều bạn ghen tị nhất với một người bạn thân 
 Sự thật,Cay,Bạn từng tỏ tình và bị từ chối chưa? Kể lại đi.
 Sự thật,Cay,Bí mật bạn sợ bố mẹ biết nhất là gì?
 Sự thật,Nhẹ,"App nào bạn mở đầu tiên khi vừa thức dậy, và bạn nằm lướt bao lâu mới chịu dậy?"
-Sự thật,Nhẹ,"Đoán Screen Time hôm qua của bạn rồi mở máy kiểm tra. Lệch quá 1 tiếng thì nhận thêm một thử thách."
+Sự thật,Nhẹ,Đoán Screen Time hôm qua của bạn rồi mở máy kiểm tra. Lệch quá 1 tiếng thì nhận thêm một thử thách.
 Sự thật,Nhẹ,Bạn đang có bao nhiêu tin nhắn chưa đọc? Có tin nào bạn cố tình để đó không?
 Sự thật,Nhẹ,Bài nghe nhiều nhất trong Spotify Wrapped năm nay của bạn là bài gì? Có dám công khai không?
 Sự thật,Nhẹ,Trend TikTok nào bạn từng lén tập trong phòng nhưng không dám đăng?
@@ -160,63 +160,78 @@ Thử thách,Cay,Thả tim story gần nhất của người yêu cũ.
 Thử thách,Cay,Gửi tin “Mình nghĩ mình thích bạn rồi đó” cho {nguoi_khac} và để yên 10 phút.
 Thử thách,Cay,Cho mọi người xem 10 người bạn nhắn tin gần nhất và kể quan hệ với từng người.
 Thử thách,Cay,Đọc to bài đăng Facebook cũ và sến nhất của bạn bằng giọng diễn cảm.
-Uống,Nhẹ,"Bò một vòng quanh bàn, vừa bò vừa sủa “gâu gâu”."
-Uống,Nhẹ,Làm con gà: vỗ cánh rồi gáy “ò ó o” 3 lần thật to.
-Uống,Nhẹ,Nói chuyện bằng giọng mũi cho đến lượt tiếp theo của bạn.
-Uống,Nhẹ,"Đứng lên giới thiệu bản thân như thí sinh hoa hậu, kết bằng câu “vì hoà bình thế giới”."
-Uống,Nhẹ,Đi ngang như con cua một vòng quanh bàn.
-Uống,Nhẹ,"Ôm cái ghế gần nhất và tỏ tình với nó trong 15 giây, phải thật cảm động."
-Uống,Nhẹ,"Nhảy một điệu tự chế trong 15 giây, không có nhạc."
-Uống,Nhẹ,"Cầm chai làm micro, phỏng vấn {nguoi_khac} như phóng viên thời sự."
-Uống,Nhẹ,"Nhảy ếch 5 cái quanh bàn, mỗi cái kêu “ộp”."
-Uống,Nhẹ,Nói 5 câu liên tiếp mà không được dùng chữ “không”.
-Uống,Nhẹ,Gọi {nguoi_khac} là “sếp” và xưng “em” cho đến hết 3 lượt.
-Uống,Nhẹ,Làm con mèo đòi ăn: kêu “meo” và cọ đầu vào vai {nguoi_khac}.
-Uống,Nhẹ,Kể chuyện tình yêu gần nhất của bạn bằng giọng kể chuyện ma.
-Uống,Nhẹ,Hát một đoạn bài bất kỳ với hai má phồng như cá nóc.
-Uống,Nhẹ,Đứng dậy xin lỗi cái ghế vì đã ngồi lên nó quá lâu.
-Uống,Nhẹ,Làm vũ công ba lê: xoay 3 vòng rồi cúi chào cả bàn.
-Uống,Nhẹ,Đọc nhãn chai hoặc lon trước mặt bằng giọng phát thanh viên thời sự.
-Uống,Nhẹ,Cười kiểu phản diện trong phim liên tục 10 giây.
-Uống,Nhẹ,"Cho {nguoi_khac} đặt biệt danh cho bạn. Đến lượt sau, ai lỡ gọi tên thật của bạn thì người đó uống."
-Uống,Nhẹ,Nói chuyện như robot cho đến lượt tiếp theo của bạn.
-Uống,Nhẹ,Ăn một miếng mồi mà không được dùng tay.
-Uống,Nhẹ,Chụp selfie với mặt xấu nhất có thể và để làm hình nền điện thoại đến hết buổi.
-Uống,Nhẹ,"Đứng một chân như con hạc 30 giây, mặt nghiêm túc tuyệt đối."
-Uống,Nhẹ,Nói giọng miền khác với giọng thật của bạn cho đến hết vòng.
-Uống,Nhẹ,Bắt tay từng người trong bàn và nói “Rất hân hạnh được làm quen” như lần đầu gặp.
-Uống,Vừa,"Làm con khỉ: gãi đầu gãi nách, kêu “éc éc” đi một vòng quanh bàn."
-Uống,Vừa,Hát một bài bất kỳ nhưng thay toàn bộ lời bằng “meo meo”.
-Uống,Vừa,Để {nguoi_khac} vẽ râu mèo lên mặt bạn (bút rửa được) và giữ đến hết buổi.
-Uống,Vừa,Đứng giữa phòng nói thật to: “Tôi là người đẹp nhất khu này!”.
-Uống,Vừa,Xỏ dép vào tay và chỉ được cầm ly bằng tay đó cho đến lượt sau.
-Uống,Vừa,"Nhắn cho người thứ 3 trong danh sách chat: “Tao vừa thua kèo, giờ phải sủa: gâu gâu”."
-Uống,Vừa,"Hít đất 10 cái, mỗi cái hô tên một người trong bàn."
-Uống,Vừa,Làm hải cẩu: vỗ tay và kêu “ọc ọc” trong 10 giây.
-Uống,Vừa,Quỳ một chân cầu hôn {nguoi_khac} bằng một món đồ trên bàn.
-Uống,Vừa,Gọi cho bố hoặc mẹ nói “Con thương bố mẹ nhiều lắm” rồi cúp máy ngay.
-Uống,Vừa,"Để cả bàn chọn một tư thế, bạn giữ nguyên tư thế đó trong 1 phút."
-Uống,Vừa,Đổi áo khoác hoặc mũ với {nguoi_khac} đến hết buổi.
-Uống,Vừa,"Hát karaoke một bài do cả bàn chọn, đứng giữa phòng và có múa phụ hoạ."
-Uống,Vừa,Nói chuyện bằng thơ lục bát cho đến lượt tiếp theo của bạn.
-Uống,Vừa,"Đút cho {nguoi_khac} một miếng mồi như phục vụ nhà hàng 5 sao, phải giới thiệu món thật sang."
-Uống,Vừa,"Đặt một tờ khăn giấy lên mặt và thổi cho nó bay đi, không dùng tay, trong 20 giây."
-Uống,Vừa,Massage vai cho {nguoi_khac} 30 giây kèm lời quảng cáo spa.
-Uống,Vừa,"Chạy slow-motion một vòng quanh bàn, tự lồng tiếng nhạc phim hành động."
-Uống,Vừa,Đọc to tin nhắn gần nhất bạn gửi cho người yêu hoặc crush bằng giọng mèo.
-Uống,Vừa,"Giả tiếng còi xe máy, xe cứu thương và xe bán kem liên tiếp."
-Uống,Cay,"Đăng story ảnh mặt xấu nhất do cả bàn chụp, caption “Visual đỉnh nhất hôm nay”, giữ 30 phút."
-Uống,Cay,"Gọi video cho crush (hoặc người do bàn chọn), sủa “gâu gâu” 3 tiếng rồi cúp máy."
-Uống,Cay,Nhắn vào group lớp hoặc group công ty “Ai cho mình mượn 50 nghìn với” và không giải thích trong 10 phút.
-Uống,Cay,Sang bàn bên cạnh xin một tờ khăn giấy bằng cách hát.
-Uống,Cay,"Để cả bàn chọn một bài, bạn nhảy hết cả bài."
-Uống,Cay,Đổi ảnh đại diện Facebook thành ảnh do cả bàn chọn trong 24 giờ.
-Uống,Cay,"Gọi cho người thứ 5 trong danh bạ và đặt “một ly trà sữa trân châu đường đen ít đá”, giữ vai đến khi họ phản ứng."
-Uống,Cay,"{nguoi_khac} ném một món đồ nhẹ ra xa, bạn bò đi nhặt về, vừa bò vừa sủa."
-Uống,Cay,Để {nguoi_khac} trang điểm cho bạn trong 1 phút và giữ nguyên đến hết buổi.
-Uống,Cay,"Gửi voice chat sủa “gâu gâu” cho crush, kèm tin “Tui thua kèo”."
-Uống,Cay,Đọc to 3 tin nhắn gần nhất với người yêu hoặc crush bằng giọng diễn cảm.
-Uống,Cay,"Để cả bàn soạn một status và bạn đăng lên Facebook, giữ 1 giờ."
-Uống,Cay,Mặc ngược áo (trong ra ngoài hoặc trước ra sau) đến hết buổi.
-Uống,Cay,"Gọi video cho bố hoặc mẹ, giới thiệu {nguoi_khac} là “người yêu mới” trong 15 giây rồi mới được đính chính."
-Uống,Cay,"Hát một bài tình ca, nhìn thẳng vào mắt {nguoi_khac} và không được cười. Cười thì hát lại từ đầu."
+Uống,Nhẹ,"Bò bốn chân một vòng quanh phòng, vừa bò vừa sủa. Bò tới chân ai thì phải ngửi chân người đó."
+Uống,Nhẹ,Làm con gà mái vừa đẻ: cục tác 10 giây rồi “đẻ” ra một món đồ bất kỳ đang có trong túi.
+Uống,Nhẹ,"Để {nguoi_khac} vẽ ria mép lên mặt bạn bằng bút, giữ nguyên đến hết ván."
+Uống,Nhẹ,"Nói chuyện bằng giọng chị Google Maps cho đến lượt sau của bạn: “Phía trước 50 mét, rẽ trái”."
+Uống,Nhẹ,"Quỳ một chân tỏ tình với cái gối trong 20 giây, phải sụt sùi như phim Hàn."
+Uống,Nhẹ,"Đưa {nguoi_khac} lướt album ảnh của bạn 15 giây, họ chọn một ảnh cho cả nhóm xem."
+Uống,Nhẹ,Ngửi nách mình thật sâu rồi miêu tả mùi như chuyên gia nước hoa.
+Uống,Nhẹ,"Hát “Happy Birthday” tặng {nguoi_khac}, nhưng chỉ được dùng tiếng chó sủa."
+Uống,Nhẹ,Đọc to tin nhắn gần nhất bạn gửi cho mẹ bằng giọng quyến rũ nhất có thể.
+Uống,Nhẹ,"Bắt chước dáng đi của {nguoi_khac} một vòng quanh phòng, cả nhóm chấm điểm giống."
+Uống,Nhẹ,"Đeo tất vào hai tay làm găng, giữ đến hết 2 lượt."
+Uống,Nhẹ,Đội một món đồ bất kỳ trong nhà lên đầu làm vương miện đến hết ván. Ai không gọi bạn là “Bệ hạ” thì người đó uống.
+Uống,Nhẹ,"Bỏ một viên đá vào trong áo, để nó tự tan, không được kêu."
+Uống,Nhẹ,Gọi {nguoi_khac} là “bố” hoặc “mẹ” và xưng “con” đến hết vòng. Lỡ quên lần nào uống lần đó.
+Uống,Nhẹ,"Nhảy sexy với cây chổi (hoặc cây lau nhà) 15 giây, ánh mắt phải đưa tình."
+Uống,Nhẹ,"Kể lại bữa ăn hôm qua bằng giọng bình luận viên bóng đá, cao trào như sút penalty."
+Uống,Nhẹ,"Cố liếm khuỷu tay của chính mình trong 10 giây, cả nhóm quay video làm kỷ niệm."
+Uống,Nhẹ,"Làm con mèo: nằm ườn lên đùi {nguoi_khac}, kêu “meo” đòi vuốt ve 15 giây."
+Uống,Nhẹ,"Để cả nhóm buộc tóc hoặc kẹp tóc cho bạn kiểu gì cũng được, giữ đến hết ván."
+Uống,Nhẹ,Đọc to 3 mục gần nhất trong lịch sử tìm kiếm Google của bạn.
+Uống,Nhẹ,"Ăn một thìa nhỏ gia vị do {nguoi_khac} chọn (tương ớt, nước mắm, giấm…), không được nhăn mặt."
+Uống,Nhẹ,"Ngồi xổm giữa phòng, mặt rặn như đi vệ sinh trong 20 giây, không được cười."
+Uống,Nhẹ,"Quảng cáo dầu gội cho chính mái tóc của bạn trong 20 giây, có cả cảnh hất tóc."
+Uống,Nhẹ,"Từ giờ đến hết vòng, mỗi lần ai nói chữ “uống”, bạn phải đứng dậy hô “Dô!”. Quên lần nào uống lần đó."
+Uống,Nhẹ,"Khen {nguoi_khac} liên tục 30 giây, lặp lại một lời khen là thua."
+Uống,Nhẹ,"Nói “Em xin lỗi, em sai rồi” với từng người, mỗi người một giọng khác nhau."
+Uống,Nhẹ,Kể tên 5 người yêu cũ hoặc crush cũ trong 10 giây. Không đủ 5 thì tự bịa cho đủ.
+Uống,Nhẹ,"Thú nhận: lần gần nhất bạn xì hơi rồi đổ cho người khác là khi nào, đổ cho ai?"
+Uống,Nhẹ,Trả lời thật: trong phòng này ai là người bạn nghĩ hay ngửi lén đồ của mình nhất?
+Uống,Nhẹ,"Diễn một bộ phim bất kỳ không được nói, cả nhóm có 30 giây để đoán."
+Uống,Vừa,"Đưa điện thoại cho {nguoi_khac} đọc to 5 tin nhắn gần nhất trong Zalo hoặc Messenger, bạn không được chọn."
+Uống,Vừa,"Cởi một chiếc tất ra, dùng nó lau mặt 3 giây như khăn mặt khách sạn 5 sao."
+Uống,Vừa,"Trong phòng này: một người bạn sẽ cưới, một người bạn sẽ hôn, một người bạn sẽ block. Nói tên và lý do."
+Uống,Vừa,"Kể chuyện xấu hổ nhất bạn từng làm khi say, không được giấu chi tiết."
+Uống,Vừa,Cho cả nhóm xem 5 ảnh gần nhất trong mục “Đã xoá gần đây”.
+Uống,Vừa,Ngồi lên đùi {nguoi_khac} cho đến lượt sau của bạn.
+Uống,Vừa,"Bóp chân cho {nguoi_khac} 30 giây, vừa bóp vừa hỏi “Quý khách thấy lực tay vừa chưa ạ?”."
+Uống,Vừa,"Nhắm mắt để cả nhóm trang điểm cho bạn trong 1 phút, giữ nguyên đến hết ván."
+Uống,Vừa,Nói ra điều bạn thấy khó chịu nhất ở {nguoi_khac}. Họ được cãi lại 15 giây.
+Uống,Vừa,"Diễn lại cảnh tỏ tình với crush thời đi học, {nguoi_khac} đóng vai crush và được quyền từ chối phũ."
+Uống,Vừa,Đọc to tin nhắn đầu tiên trong cuộc trò chuyện với người yêu (cũ hoặc hiện tại).
+Uống,Vừa,Mặc áo trái và ngược ra sau cho đến hết ván.
+Uống,Vừa,Để {nguoi_khac} soạn một tin nhắn bất kỳ gửi cho người bạn nhắn gần nhất. Cả nhóm duyệt trước khi gửi.
+Uống,Vừa,Uống một ngụm “cocktail” cả nhóm chế từ đồ trong bếp (chỉ đồ ăn uống được) mà không được nhổ ra.
+Uống,Vừa,Trả lời thật: ai trong phòng sẽ ế lâu nhất? Nói lý do trước mặt người đó.
+Uống,Vừa,Mở đoạn chat gần nhất với mẹ cho cả nhóm đọc.
+Uống,Vừa,"Catwalk qua phòng 3 lượt với 3 thần thái: siêu mẫu, bà bán cá, người vừa trúng số. Cả nhóm quay video."
+Uống,Vừa,"Rap tự do 20 giây về {nguoi_khac}, phải có vần, càng dìm càng tốt."
+Uống,Vừa,"Cắn một miếng chanh hoặc ớt, giữ mặt tỉnh bơ 10 giây."
+Uống,Vừa,Thú nhận: lần gần nhất bạn nói dối một người trong phòng là chuyện gì?
+Uống,Vừa,"Gọi video cho bố, mẹ hoặc anh chị em, hát chúc mừng sinh nhật dù hôm nay không phải sinh nhật họ."
+Uống,Vừa,Nói giọng em bé và xưng “bé” với mọi người cho đến hết vòng.
+Uống,Vừa,Làm chó con: ngậm một chiếc dép mang đến dâng cho {nguoi_khac} rồi vẫy “đuôi”.
+Uống,Vừa,"Nằm ra sàn giả chết. Cả nhóm có 20 giây chọc cười, bạn cười là thua."
+Uống,Vừa,"Ôm {nguoi_khac} kiểu gấu koala 20 giây, không được buông."
+Uống,Vừa,Kể giấc mơ kỳ cục nhất bạn từng có. Có ai trong phòng xuất hiện trong mơ thì phải khai.
+Uống,Vừa,Để {nguoi_khac} đọc to 5 video gần nhất trong lịch sử xem TikTok hoặc YouTube của bạn.
+Uống,Cay,Đưa điện thoại đã mở khoá cho {nguoi_khac} lướt tự do 1 phút. Không được giật lại.
+Uống,Cay,"Nhắn “Dạo này có nhớ mình không?” cho người yêu cũ, để yên 5 phút không thu hồi."
+Uống,Cay,"Gửi cho crush một sticker hoặc ảnh do cả nhóm chọn, không giải thích."
+Uống,Cay,"Đăng story bức ảnh xấu nhất của bạn do cả nhóm chọn, để 1 tiếng."
+Uống,Cay,"Để {nguoi_khac} viết một status Facebook hoặc Zalo dưới tên bạn, để 30 phút."
+Uống,Cay,"Gọi cho bố hoặc mẹ, mở loa, nói “Con có chuyện muốn thú nhận…” rồi tự tìm cách thoát trong 30 giây."
+Uống,Cay,"Nhắn vào group gia đình: “Con quyết định rồi, con sẽ đi tu.” Không giải thích trong 10 phút."
+Uống,Cay,Trả lời thật: ai trong phòng bạn từng có cảm tình? Nói tên.
+Uống,Cay,"Chấm điểm nhan sắc từng người trong phòng từ 1 đến 10, nói thẳng vào mặt."
+Uống,Cay,Cho cả nhóm đọc 10 tin nhắn gần nhất với người bạn nhắn nhiều nhất.
+Uống,Cay,"Cả nhóm chọn một người trong danh bạ của bạn. Gọi cho người đó và nói “Mình thích bạn lâu rồi”, giữ máy 30 giây."
+Uống,Cay,Kể một bí mật của bạn mà chưa ai trong phòng biết.
+Uống,Cay,"Đổi ảnh đại diện Facebook hoặc Zalo thành ảnh do {nguoi_khac} chọn, giữ đến sáng mai."
+Uống,Cay,Đọc to nguyên văn tin nhắn sến nhất bạn từng gửi cho ai đó. Không còn tin thì đọc lại theo trí nhớ.
+Uống,Cay,"Nếu bắt buộc phải yêu một người trong phòng, bạn chọn ai? Người đó được quyền từ chối công khai."
+Uống,Cay,"Kể lần hẹn hò thảm hoạ nhất của bạn, chi tiết đến từng phút."
+Uống,Cay,"Thú nhận lần gần nhất bạn khóc vì chuyện tình cảm, vì ai."
+Uống,Cay,"Nhắn cho sếp hoặc thầy cô một câu do cả nhóm duyệt (không được tục), chụp màn hình gửi vào nhóm."
