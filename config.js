@@ -8,6 +8,6 @@ window.TOD_CONFIG = {
   sheetUrl: "",
   rarityWeights: { 1: 60, 2: 30, 3: 10 },
 
-  // drinkPenalty: mức uống phạt ở chế độ Drinking khi không dám làm thử thách, theo mức độ.
-  drinkPenalty: { 1: "1 ngụm", 2: "2 ngụm", 3: "cạn ly" }
+  // drinkPenalty: số ly rượu phải uống ở chế độ Drinking khi không dám làm thử thách, theo mức độ.
+  drinkPenalty: { 1: 1, 2: 2, 3: 3 }
 };

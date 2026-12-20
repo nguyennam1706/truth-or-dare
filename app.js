@@ -13,7 +13,15 @@
   };
   const LEVEL_NAMES = { 1: "Nhẹ nhàng", 2: "Vừa", 3: "Cay" };
   const TYPE_NAMES = { truth: "Sự thật", dare: "Thử thách", drink: "Drinking" };
-  const PENALTY = Object.assign({ 1: "1 ngụm", 2: "2 ngụm", 3: "cạn ly" }, CONFIG.drinkPenalty || {});
+  const PENALTY = (() => {
+    const p = Object.assign({ 1: 1, 2: 2, 3: 3 }, CONFIG.drinkPenalty || {});
+    [1, 2, 3].forEach((l) => {
+      const n = Math.round(Number(p[l]));
+      p[l] = Number.isFinite(n) && n > 0 ? Math.min(n, 9) : 1;
+    });
+    return p;
+  })();
+  const glasses = (n) => "🥃".repeat(n);
   const WEIGHTS = (() => {
     const w = Object.assign({ 1: 60, 2: 30, 3: 10 }, CONFIG.rarityWeights || {});
     [1, 2, 3].forEach((l) => { w[l] = Math.max(0, Number(w[l]) || 0); });
@@ -571,7 +579,7 @@
     el.cardType.textContent = TYPE_NAMES[q.type];
     el.cardLevel.textContent = LEVEL_NAMES[q.level];
     el.cardText.innerHTML = fillPlaceholders(q.text);
-    el.cardPenalty.textContent = q.type === "drink" ? `🍺 Không dám làm? Uống ${PENALTY[q.level]}.` : "";
+    el.cardPenalty.textContent = q.type === "drink" ? `${glasses(PENALTY[q.level])} Không dám làm? Uống ${PENALTY[q.level]} ly.` : "";
     el.card.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
@@ -603,8 +611,60 @@
       <div class="pc-art">${ART ? ART.front[q.level] : ""}</div>
       <div class="pc-title">${ART ? ART.names[q.level] : LEVEL_NAMES[q.level]}</div>
       <p class="pc-text${q.text.length > 95 ? " long" : ""}"><span>${text}</span></p>
-      <div class="pc-penalty">🍺 Không làm: uống ${escapeHtml(String(PENALTY[q.level]))}</div>
+      <div class="pc-penalty"><span class="pc-glasses">${glasses(PENALTY[q.level])}</span>Không làm: uống ${PENALTY[q.level]} ly</div>
       <div class="pc-corner br"><b>${q.level}</b><span>🐾</span></div>`;
+  }
+
+  const stackTransform = (i) => `translate(${-i}px, ${-i * 1.5}px)`;
+
+  async function shuffleAnim() {
+    const cards = [...el.deck.children];
+    if (REDUCED_MOTION || !cards[0]?.animate) {
+      await wait(250);
+      return;
+    }
+    const n = cards.length;
+    const w = el.deckTable.clientWidth;
+    const R = w * 0.27;
+    const Ry = R * 0.42;
+    const duration = 2200;
+    const turns = 1.5;
+    const steps = 12;
+
+    const whoosh = setInterval(() => audio.whoosh(), 260);
+    const anims = cards.map((card, i) => {
+      const base = (i / n) * Math.PI * 2;
+      const frames = [
+        { transform: stackTransform(i), offset: 0 },
+        { transform: `translate(0, 14px) scale(.92, .82)`, offset: 0.07 },
+        { transform: `translate(0, -36px) rotate(${(i - n / 2) * 6}deg) scale(.86)`, offset: 0.14 },
+      ];
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps;
+        const a = base + t * turns * Math.PI * 2;
+        const deg = (a * 180) / Math.PI + 90;
+        frames.push({
+          transform: `translate(${Math.cos(a) * R}px, ${Math.sin(a) * Ry - 6}px) rotate(${deg}deg) scale(.72)`,
+          offset: 0.2 + t * 0.55,
+        });
+      }
+      frames.push({ transform: `translate(${(i % 2 ? 1 : -1) * 22}px, -54px) rotate(${(i % 2 ? 1 : -1) * 16}deg) scale(.8)`, offset: 0.86 });
+      frames.push({ transform: stackTransform(i), offset: 1 });
+      return card.animate(frames, { duration, delay: i * 35, easing: "ease-in-out" });
+    });
+
+    setTimeout(() => {
+      clearInterval(whoosh);
+      cards.forEach((_, i) => setTimeout(() => audio.riffle(), i * 45));
+    }, duration * 0.82);
+
+    await Promise.all(anims.map((a) => a.finished.catch(() => {})));
+    clearInterval(whoosh);
+    el.deck.animate(
+      [{ transform: "scale(1)" }, { transform: "scale(1.06, .92)" }, { transform: "scale(.97, 1.04)" }, { transform: "scale(1)" }],
+      { duration: 320, easing: "ease-out" }
+    );
+    await wait(260);
   }
 
   function waitTap(target) {
@@ -652,18 +712,15 @@
     el.deckStage.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
     el.deckHint.textContent = "Đang tráo bài…";
-    el.deckTable.classList.add("shuffling");
-    const riffle = setInterval(() => audio.riffle(), 55);
-    await wait(REDUCED_MOTION ? 200 : 1450);
-    clearInterval(riffle);
-    el.deckTable.classList.remove("shuffling");
+    await shuffleAnim();
 
     renderFront(q);
     el.deckTable.classList.add("dealt-out", `r${q.level}`);
     el.dealt.classList.remove("hidden");
     el.dealt.classList.add("dealing");
-    audio.land();
-    await wait(REDUCED_MOTION ? 50 : 600);
+    audio.whoosh();
+    setTimeout(() => audio.land(), REDUCED_MOTION ? 0 : 560);
+    await wait(REDUCED_MOTION ? 50 : 820);
     el.dealt.classList.remove("dealing");
 
     el.deckHint.textContent = "Chạm vào lá bài để lật";
@@ -735,6 +792,21 @@
       blip(160, now, 0.18, 0.12, "sine");
       blip(320, now, 0.08, 0.05, "triangle");
     }
+    function whoosh() {
+      if (!state.sound || !ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.exponentialRampToValueAtTime(620, now + 0.16);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.025, now + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    }
     function riffle() {
       if (!state.sound || !ctx) return;
       blip(2400 + Math.random() * 1600, ctx.currentTime, 0.018, 0.025, "square");
@@ -743,7 +815,7 @@
       if (!state.sound || !ctx) return;
       blip(220 + Math.random() * 180, ctx.currentTime, 0.05, 0.05, "square");
     }
-    return { unlock, tick, win, land, rattle, riffle };
+    return { unlock, tick, win, land, rattle, riffle, whoosh };
   })();
 
   function renderSound() {
