@@ -9,9 +9,11 @@
     levels: "tod.levels",
     sound: "tod.sound",
     installDismissed: "tod.installDismissed",
+    mode: "tod.mode",
   };
   const LEVEL_NAMES = { 1: "Nhẹ nhàng", 2: "Vừa", 3: "Cay" };
-  const TYPE_NAMES = { truth: "Sự thật", dare: "Thử thách" };
+  const TYPE_NAMES = { truth: "Sự thật", dare: "Thử thách", drink: "Drinking" };
+  const PENALTY = Object.assign({ 1: "1 ngụm", 2: "2 ngụm", 3: "cạn ly" }, CONFIG.drinkPenalty || {});
   const WEIGHTS = (() => {
     const w = Object.assign({ 1: 60, 2: 30, 3: 10 }, CONFIG.rarityWeights || {});
     [1, 2, 3].forEach((l) => { w[l] = Math.max(0, Number(w[l]) || 0); });
@@ -30,6 +32,8 @@
     current: null,
     spinning: false,
     sound: load(STORE.sound, true),
+    mode: load(STORE.mode, "tod") === "drink" ? "drink" : "tod",
+    source: "",
   };
 
   const $ = (id) => document.getElementById(id);
@@ -43,6 +47,9 @@
     btnRandomPlayer: $("btnRandomPlayer"),
     btnTruth: $("btnTruth"),
     btnDare: $("btnDare"),
+    btnDrink: $("btnDrink"),
+    modes: $("modes"),
+    cardPenalty: $("cardPenalty"),
     card: $("card"),
     cardType: $("cardType"),
     cardLevel: $("cardLevel"),
@@ -125,6 +132,7 @@
   function parseType(v) {
     const n = norm(v);
     if (!n) return null;
+    if (/uong|drink|nhau|ruou|bia/.test(n)) return "drink";
     if (/dare|thach|^tt$|^d$/.test(n)) return "dare";
     if (/truth|that|^st$|^t$/.test(n)) return "truth";
     return null;
@@ -214,7 +222,8 @@
         state.questions = await fetchQuestions(DEFAULT_CSV);
       }
       state.used.clear();
-      updateStatus(source);
+      state.source = source;
+      updateStatus();
     } catch (err) {
       state.questions = [];
       el.status.textContent = `Lỗi tải câu hỏi: ${err.message}`;
@@ -222,10 +231,23 @@
     setChoicesEnabled(true);
   }
 
-  function updateStatus(source) {
-    const t = state.questions.filter((q) => q.type === "truth").length;
-    const d = state.questions.length - t;
-    el.status.textContent = `${t} câu Sự thật · ${d} câu Thử thách · nguồn: ${source}`;
+  function updateStatus() {
+    if (!state.source) return;
+    const count = (type) => state.questions.filter((q) => q.type === type).length;
+    el.status.textContent = state.mode === "drink"
+      ? `${count("drink")} thử thách Drinking · nguồn: ${state.source}`
+      : `${count("truth")} câu Sự thật · ${count("dare")} câu Thử thách · nguồn: ${state.source}`;
+  }
+
+  function setMode(mode) {
+    state.mode = mode === "drink" ? "drink" : "tod";
+    save(STORE.mode, state.mode);
+    document.body.classList.toggle("mode-drink", state.mode === "drink");
+    el.modes.querySelectorAll("button").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode));
+    });
+    hideCard();
+    updateStatus();
   }
 
   // ---------- Players ----------
@@ -306,6 +328,8 @@
     el.btnReroll.disabled = !on;
     el.btnNext.disabled = !on;
     el.btnRandomPlayer.disabled = !on;
+    el.btnDrink.disabled = !on;
+    el.modes.querySelectorAll("button").forEach((b) => { b.disabled = !on; });
   }
 
   function availableLevels(type) {
@@ -531,10 +555,11 @@
 
   function showCard(q) {
     state.current = q;
-    el.card.className = `card r${q.level}${q.type === "dare" ? " dare" : ""}`;
+    el.card.className = `card r${q.level} ${q.type}`;
     el.cardType.textContent = TYPE_NAMES[q.type];
     el.cardLevel.textContent = LEVEL_NAMES[q.level];
     el.cardText.innerHTML = fillPlaceholders(q.text);
+    el.cardPenalty.textContent = q.type === "drink" ? `🍺 Không dám làm? Uống ${PENALTY[q.level]}.` : "";
     el.card.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
@@ -621,6 +646,10 @@
 
   el.btnTruth.addEventListener("click", () => spin("truth"));
   el.btnDare.addEventListener("click", () => spin("dare"));
+  el.btnDrink.addEventListener("click", () => spin("drink"));
+  el.modes.querySelectorAll("button").forEach((b) => {
+    b.addEventListener("click", () => { if (b.dataset.mode !== state.mode) setMode(b.dataset.mode); });
+  });
   el.btnReroll.addEventListener("click", () => state.current && spin(state.current.type));
   el.btnSound.addEventListener("click", () => {
     state.sound = !state.sound;
@@ -707,5 +736,6 @@
   renderPlayers();
   renderOdds();
   renderSound();
+  setMode(state.mode);
   loadQuestions();
 })();

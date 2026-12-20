@@ -8,6 +8,7 @@ Web chơi Truth or Dare tiếng Việt, chạy tĩnh trên GitHub Pages. Câu h�
 - Vòng quay kiểu mở hòm: bấm Sự thật / Thử thách, dải hộp quà (đã ẩn câu hỏi) chạy ngang rồi dừng ở một hộp. Chạm vào hộp để mở, câu hỏi hiện ra. Chạm vào vòng khi đang quay để quay nhanh.
 - 3 mức độ theo màu độ hiếm: xanh lá = Nhẹ nhàng, tím = Vừa, vàng = Cay. Mức độ do vòng quay quyết định theo tỉ lệ trong `config.js` (`rarityWeights`, mặc định 60 / 30 / 10). Tắt mức nào thì mức đó không ra, tỉ lệ được chia lại cho các mức còn lại.
 - Có âm thanh tick khi quay, tắt/bật bằng nút 🔊.
+- Chế độ **🍺 Drinking**: chỉ có một nút Quay hộp, không chia Sự thật / Thử thách. Mỗi hộp là một thử thách troll, không dám làm thì uống phạt theo mức độ (mặc định Nhẹ 1 ngụm, Vừa 2 ngụm, Cay cạn ly; sửa ở `drinkPenalty` trong `config.js`). Câu cho chế độ này có cột `loai` là `Uống`.
 - Không lặp câu cho đến khi dùng hết bộ câu hỏi của loại đó.
 - Biến trong nội dung: `{ten}` (người đang chơi), `{nguoi_khac}` (một người chơi khác ngẫu nhiên).
 

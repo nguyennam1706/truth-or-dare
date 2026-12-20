@@ -8,6 +8,8 @@
   --truth-2: #1d7fae;
   --dare: #f2545b;
   --dare-2: #d1365f;
+  --drink: #ffb347;
+  --drink-2: #ff7a18;
   --r1: #4fd26b;
   --r2: #a35bff;
   --r3: #f5b72f;
@@ -145,6 +147,24 @@ input:focus { outline: 2px solid var(--truth); outline-offset: 1px; }
 }
 .choice.truth { background: linear-gradient(135deg, var(--truth), var(--truth-2)); }
 .choice.dare { background: linear-gradient(135deg, var(--dare), var(--dare-2)); }
+.choice.drink { background: linear-gradient(135deg, var(--drink), var(--drink-2)); color: #2a1400; display: none; }
+body.mode-drink .choices { grid-template-columns: 1fr; }
+body.mode-drink .choice.truth, body.mode-drink .choice.dare { display: none; }
+body.mode-drink .choice.drink { display: block; }
+.drink-note { display: none; text-align: center; margin: 10px 0 0; }
+body.mode-drink .drink-note { display: block; }
+
+.modes {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 8px; padding: 4px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+}
+.modes button {
+  border: 0; border-radius: 9px; padding: 10px 6px; cursor: pointer;
+  background: transparent; color: var(--muted); font-weight: 700; font-size: .92rem;
+}
+.modes button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+body.mode-drink .modes button[aria-pressed="true"] { background: linear-gradient(135deg, var(--drink), var(--drink-2)); color: #2a1400; }
+.modes button:disabled { cursor: not-allowed; }
 .choice:hover { filter: brightness(1.08); }
 .choice:disabled { filter: grayscale(.6) brightness(.7); cursor: not-allowed; }
 
@@ -270,6 +290,9 @@ input:focus { outline: 2px solid var(--truth); outline-offset: 1px; }
   padding: 4px 10px; border-radius: 999px; background: var(--truth); color: #06232a;
 }
 .card.dare .badge:not(.ghost) { background: var(--dare); color: #2a0608; }
+.card.drink .badge:not(.ghost) { background: var(--drink); color: #2a1400; }
+.card-penalty { margin: -8px 0 18px; font-weight: 700; color: var(--drink); }
+.card-penalty:empty { display: none; }
 .badge.ghost { background: transparent; color: var(--c); border: 1px solid var(--c); }
 .card-text { font-size: 1.3rem; line-height: 1.45; margin: 16px 0 20px; min-height: 3em; }
 .card-text b { color: var(--c); }
