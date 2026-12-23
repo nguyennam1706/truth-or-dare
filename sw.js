@@ -1,4 +1,4 @@
-const CACHE = "tod-v6";
+const CACHE = "tod-v7";
 const SHELL = [
   "./",
   "index.html",

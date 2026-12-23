@@ -21,7 +21,11 @@
     });
     return p;
   })();
-  const glasses = (n) => "🥃".repeat(n);
+  const MAX_CUPS = 10;
+  const glasses = (n) => "🥃".repeat(n <= 3 ? n : 1);
+  // Số ly ghi riêng cho từng câu (cột so_ly), để trống thì theo mức độ. 0 = không phạt.
+  const cupsOf = (q) => (q.cups === null ? PENALTY[q.level] : q.cups);
+  const penaltyText = (q) => `${q.type === "truth" ? "Không trả lời" : "Không làm"}: uống ${cupsOf(q)} ly`;
   const WEIGHTS = (() => {
     const w = Object.assign({ 1: 60, 2: 30, 3: 10 }, CONFIG.rarityWeights || {});
     [1, 2, 3].forEach((l) => { w[l] = Math.max(0, Number(w[l]) || 0); });
@@ -163,6 +167,11 @@
     return 1;
   }
 
+  function parseCups(v) {
+    const m = String(v || "").match(/\d+/);
+    return m ? Math.min(Number(m[0]), MAX_CUPS) : null;
+  }
+
   // defaultType: dùng cho tab không có cột loai (tab Drinking).
   function rowsToQuestions(rows, defaultType = null) {
     if (!rows.length) return [];
@@ -171,13 +180,14 @@
     let iType = find(/^(loai|type|kieu|phan loai)/);
     let iLevel = find(/^(muc|level|do kho|cap do)/);
     let iText = find(/^(noi dung|content|cau hoi|question|text)/);
+    let iCups = find(/^(so ly|so coc|ly|coc|phat|cups?)( |$)/);
     let body = rows.slice(1);
     if (defaultType) {
       // Google trả về tab đầu tiên khi không có tab đúng tên, nên có cột loai nghĩa là nhầm tab.
       if (iType >= 0 || iText < 0) return [];
     } else if (iType < 0 || iText < 0) {
-      // Không có header nhận dạng được: mặc định thứ tự loai, muc_do, noi_dung
-      iType = 0; iLevel = 1; iText = 2;
+      // Không có header nhận dạng được: mặc định thứ tự loai, muc_do, noi_dung, so_ly
+      iType = 0; iLevel = 1; iText = 2; iCups = 3;
       if (parseType(rows[0][0])) body = rows;
     }
     const out = [];
@@ -185,7 +195,7 @@
       const type = defaultType || parseType(r[iType]);
       const text = (r[iText] || "").trim();
       if (!type || !text) return;
-      out.push({ id: idx, type, level: iLevel >= 0 ? parseLevel(r[iLevel]) : 1, text });
+      out.push({ id: idx, type, level: iLevel >= 0 ? parseLevel(r[iLevel]) : 1, text, cups: iCups >= 0 ? parseCups(r[iCups]) : null });
     });
     return out;
   }
@@ -615,7 +625,7 @@
     el.cardType.textContent = TYPE_NAMES[q.type];
     el.cardLevel.textContent = LEVEL_NAMES[q.level];
     el.cardText.innerHTML = fillPlaceholders(q.text);
-    el.cardPenalty.textContent = q.type === "drink" ? `${glasses(PENALTY[q.level])} Không dám làm? Uống ${PENALTY[q.level]} ly.` : "";
+    el.cardPenalty.textContent = cupsOf(q) ? `${glasses(cupsOf(q))} ${penaltyText(q)}` : "";
     el.card.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
@@ -647,7 +657,7 @@
       <div class="pc-art">${ART ? ART.front[q.level] : ""}</div>
       <div class="pc-title">${ART ? ART.names[q.level] : LEVEL_NAMES[q.level]}</div>
       <p class="pc-text${q.text.length > 95 ? " long" : ""}"><span>${text}</span></p>
-      <div class="pc-penalty"><span class="pc-glasses">${glasses(PENALTY[q.level])}</span>Không làm: uống ${PENALTY[q.level]} ly</div>
+      ${cupsOf(q) ? `<div class="pc-penalty"><span class="pc-glasses">${glasses(cupsOf(q))}</span>${penaltyText(q)}</div>` : ""}
       <div class="pc-corner br"><b>${q.level}</b><span>🐾</span></div>`;
   }
 

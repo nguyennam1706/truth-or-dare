@@ -1,5 +1,5 @@
 // Dán link Google Sheet vào sheetUrl để mọi người chơi đều dùng chung bộ câu hỏi.
-// Sheet có 2 tab: "ToD" (loai, muc_do, noi_dung) và "Drinking" (muc_do, noi_dung).
+// Sheet có 2 tab: "ToD" (loai, muc_do, noi_dung, so_ly) và "Drinking" (muc_do, noi_dung, so_ly).
 // Sheet cần chia sẻ "Bất kỳ ai có đường liên kết - Người xem".
 // Để trống thì web dùng file questions.csv đi kèm.
 //
@@ -9,6 +9,6 @@ window.TOD_CONFIG = {
   sheetUrl: "",
   rarityWeights: { 1: 60, 2: 30, 3: 10 },
 
-  // drinkPenalty: số ly rượu phải uống ở chế độ Drinking khi không dám làm thử thách, theo mức độ.
+  // drinkPenalty: số ly phạt theo mức độ, dùng cho câu để trống cột so_ly (cả hai chế độ).
   drinkPenalty: { 1: 1, 2: 2, 3: 3 }
 };

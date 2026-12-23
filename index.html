@@ -121,7 +121,7 @@
       <h2>Nguồn câu hỏi</h2>
       <p class="muted">Dán link Google Sheet (đã chia sẻ “Bất kỳ ai có đường liên kết – Người xem”). Để trống để dùng bộ câu hỏi mặc định.</p>
       <input id="sheetInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/…">
-      <p class="muted small">Sheet gồm 2 tab. Tab <code>ToD</code> có cột <code>loai</code> (Sự thật / Thử thách), <code>muc_do</code> (Nhẹ / Vừa / Cay), <code>noi_dung</code>. Tab <code>Drinking</code> chỉ có <code>muc_do</code> và <code>noi_dung</code>. Trong nội dung có thể dùng <code>{ten}</code> cho người đang chơi và <code>{nguoi_khac}</code> cho một người chơi khác ngẫu nhiên.</p>
+      <p class="muted small">Sheet gồm 2 tab. Tab <code>ToD</code> có cột <code>loai</code> (Sự thật / Thử thách), <code>muc_do</code> (Nhẹ / Vừa / Cay), <code>noi_dung</code>, <code>so_ly</code>. Tab <code>Drinking</code> có <code>muc_do</code>, <code>noi_dung</code>, <code>so_ly</code>. Cột <code>so_ly</code> là số ly phạt: để trống thì theo mức độ, ghi 0 thì không phạt. Trong nội dung có thể dùng <code>{ten}</code> cho người đang chơi và <code>{nguoi_khac}</code> cho một người chơi khác ngẫu nhiên.</p>
       <p class="small"><a href="template/cau-hoi-truth-or-dare.xlsx" download>Tải file mẫu (.xlsx)</a> · <a href="questions.csv" download>Tải CSV mẫu</a></p>
       <div class="row end">
         <button type="button" id="btnResetSheet" class="btn ghost">Dùng mặc định</button>

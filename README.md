@@ -8,7 +8,8 @@ Web chơi Truth or Dare tiếng Việt, chạy tĩnh trên GitHub Pages. Câu h�
 - Vòng quay kiểu mở hòm: bấm Sự thật / Thử thách, dải hộp quà (đã ẩn câu hỏi) chạy ngang rồi dừng ở một hộp. Chạm vào hộp để mở, câu hỏi hiện ra. Chạm vào vòng khi đang quay để quay nhanh.
 - 3 mức độ theo màu độ hiếm: xanh lá = Nhẹ nhàng, tím = Vừa, vàng = Cay. Mức độ do vòng quay quyết định theo tỉ lệ trong `config.js` (`rarityWeights`, mặc định 60 / 30 / 10). Tắt mức nào thì mức đó không ra, tỉ lệ được chia lại cho các mức còn lại.
 - Có âm thanh tick khi quay, tắt/bật bằng nút 🔊.
-- Chế độ **🍺 Drinking**: chơi kiểu bộ bài mèo. Bấm Rút bài (hoặc chạm vào bộ bài) để tráo, chia ra một lá úp, chạm để lật. Mặt bài có 3 con mèo theo mức độ: Mèo Ngủ Gật (xanh lá), Mèo Mắt Ướt (tím), Mèo Thần Tài (vàng). Mỗi lá là một thử thách troll, không dám làm thì uống phạt theo mức độ tính bằng ly rượu (mặc định Nhẹ 1 ly, Vừa 2 ly, Cay 3 ly; sửa ở `drinkPenalty` trong `config.js`). Câu cho chế độ này có cột `loai` là `Uống`.
+- Chế độ **🍺 Drinking**: chơi kiểu bộ bài mèo. Bấm Rút bài (hoặc chạm vào bộ bài) để tráo, chia ra một lá úp, chạm để lật. Mặt bài có 3 con mèo theo mức độ: Mèo Ngủ Gật (xanh lá), Mèo Mắt Ướt (tím), Mèo Thần Tài (vàng). Mỗi lá là một thử thách troll, không dám làm thì uống phạt. Câu cho chế độ này có cột `loai` là `Uống`.
+- Cả hai chế độ đều có số ly phạt riêng cho từng câu ở cột `so_ly` (0 đến 10). Để trống thì theo mức độ (Nhẹ 1, Vừa 2, Cay 3; sửa ở `drinkPenalty` trong `config.js`), ghi 0 thì câu đó không phạt.
 - Không lặp câu cho đến khi dùng hết bộ câu hỏi của loại đó.
 - Biến trong nội dung: `{ten}` (người đang chơi), `{nguoi_khac}` (một người chơi khác ngẫu nhiên).
 
@@ -28,16 +29,16 @@ Sau lần mở đầu tiên, web chơi được cả khi không có mạng. Nế
 
    Tab `ToD` (Sự thật và Thử thách):
 
-   | loai | muc_do | noi_dung |
-   |---|---|---|
-   | Sự thật | Nhẹ | Điều bạn sợ nhất hồi nhỏ là gì? |
-   | Thử thách | Cay | Cho {nguoi_khac} lướt điện thoại của bạn trong 1 phút. |
+   | loai | muc_do | noi_dung | so_ly |
+   |---|---|---|---|
+   | Sự thật | Nhẹ | Điều bạn sợ nhất hồi nhỏ là gì? | 1 |
+   | Thử thách | Cay | Cho {nguoi_khac} lướt điện thoại của bạn trong 1 phút. | 3 |
 
    Tab `Drinking` (không có cột `loai`):
 
-   | muc_do | noi_dung |
-   |---|---|
-   | Nhẹ | Đeo tất vào hai tay làm găng, giữ đến hết 2 lượt. |
+   | muc_do | noi_dung | so_ly |
+   |---|---|---|
+   | Nhẹ | Đeo tất vào hai tay làm găng, giữ đến hết 2 lượt. | 1 |
 
 3. Chia sẻ > Quyền truy cập chung: **Bất kỳ ai có đường liên kết – Người xem**.
 4. Kết nối với web theo một trong hai cách:
