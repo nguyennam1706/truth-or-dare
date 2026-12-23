@@ -119,9 +119,9 @@
   <dialog id="settings">
     <form method="dialog" class="dialog-body" id="settingsForm">
       <h2>Nguồn câu hỏi</h2>
-      <p class="muted">Dán link Google Sheet (đã chia sẻ “Bất kỳ ai có đường liên kết – Người xem”) hoặc link “Xuất bản lên web”. Để trống để dùng bộ câu hỏi mặc định.</p>
+      <p class="muted">Dán link Google Sheet (đã chia sẻ “Bất kỳ ai có đường liên kết – Người xem”). Để trống để dùng bộ câu hỏi mặc định.</p>
       <input id="sheetInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/…">
-      <p class="muted small">Sheet gồm 3 cột: <code>loai</code> (Sự thật / Thử thách / Uống — câu loại Uống dùng cho chế độ Drinking),<code>muc_do</code> (Nhẹ / Vừa / Cay), <code>noi_dung</code>. Trong nội dung có thể dùng <code>{ten}</code> cho người đang chơi và <code>{nguoi_khac}</code> cho một người chơi khác ngẫu nhiên.</p>
+      <p class="muted small">Sheet gồm 2 tab. Tab <code>ToD</code> có cột <code>loai</code> (Sự thật / Thử thách), <code>muc_do</code> (Nhẹ / Vừa / Cay), <code>noi_dung</code>. Tab <code>Drinking</code> chỉ có <code>muc_do</code> và <code>noi_dung</code>. Trong nội dung có thể dùng <code>{ten}</code> cho người đang chơi và <code>{nguoi_khac}</code> cho một người chơi khác ngẫu nhiên.</p>
       <p class="small"><a href="template/cau-hoi-truth-or-dare.xlsx" download>Tải file mẫu (.xlsx)</a> · <a href="questions.csv" download>Tải CSV mẫu</a></p>
       <div class="row end">
         <button type="button" id="btnResetSheet" class="btn ghost">Dùng mặc định</button>

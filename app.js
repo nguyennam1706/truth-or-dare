@@ -163,7 +163,8 @@
     return 1;
   }
 
-  function rowsToQuestions(rows) {
+  // defaultType: dùng cho tab không có cột loai (tab Drinking).
+  function rowsToQuestions(rows, defaultType = null) {
     if (!rows.length) return [];
     const header = rows[0].map(norm);
     const find = (re) => header.findIndex((h) => re.test(h));
@@ -171,14 +172,17 @@
     let iLevel = find(/^(muc|level|do kho|cap do)/);
     let iText = find(/^(noi dung|content|cau hoi|question|text)/);
     let body = rows.slice(1);
-    if (iType < 0 || iText < 0) {
+    if (defaultType) {
+      // Google trả về tab đầu tiên khi không có tab đúng tên, nên có cột loai nghĩa là nhầm tab.
+      if (iType >= 0 || iText < 0) return [];
+    } else if (iType < 0 || iText < 0) {
       // Không có header nhận dạng được: mặc định thứ tự loai, muc_do, noi_dung
       iType = 0; iLevel = 1; iText = 2;
       if (parseType(rows[0][0])) body = rows;
     }
     const out = [];
     body.forEach((r, idx) => {
-      const type = parseType(r[iType]);
+      const type = defaultType || parseType(r[iType]);
       const text = (r[iText] || "").trim();
       if (!type || !text) return;
       out.push({ id: idx, type, level: iLevel >= 0 ? parseLevel(r[iLevel]) : 1, text });
@@ -188,33 +192,55 @@
 
   // ---------- Google Sheet URL ----------
 
-  function toCsvUrl(url) {
-    url = (url || "").trim();
-    if (!url) return "";
-    const gidMatch = url.match(/[#&?]gid=(\d+)/);
-    const gid = gidMatch ? gidMatch[1] : null;
+  const SHEET_TABS = [
+    { name: "ToD", type: null },
+    { name: "Drinking", type: "drink" },
+  ];
 
+  // Trả về danh sách nguồn CSV cần tải. Link Google Sheet thường: đọc theo tên tab.
+  function toSources(url) {
+    url = (url || "").trim();
     const published = url.match(/\/spreadsheets\/d\/e\/([\w-]+)/);
     if (published) {
-      return `https://docs.google.com/spreadsheets/d/e/${published[1]}/pub?output=csv${gid ? `&gid=${gid}` : ""}`;
+      // Link "Xuất bản lên web" không hỗ trợ chọn tab theo tên, chỉ đọc được một tab.
+      const gid = url.match(/[#&?]gid=(\d+)/);
+      return [{ url: `https://docs.google.com/spreadsheets/d/e/${published[1]}/pub?output=csv${gid ? `&gid=${gid[1]}` : ""}`, type: null }];
     }
     const normal = url.match(/\/spreadsheets\/d\/([\w-]+)/);
     if (normal) {
-      return `https://docs.google.com/spreadsheets/d/${normal[1]}/gviz/tq?tqx=out:csv${gid ? `&gid=${gid}` : ""}`;
+      return SHEET_TABS.map((t) => ({
+        url: `https://docs.google.com/spreadsheets/d/${normal[1]}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(t.name)}`,
+        type: t.type,
+      }));
     }
-    return url;
+    return [{ url, type: null }];
   }
 
-  async function fetchQuestions(url) {
+  async function fetchQuestions(url, defaultType = null) {
     const sep = url.includes("?") ? "&" : "?";
     const res = await fetch(`${url}${sep}_=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
     if (/^\s*<(!doctype|html)/i.test(text)) throw new Error("Sheet chưa được chia sẻ công khai");
-    const qs = rowsToQuestions(parseCSV(text));
+    const qs = rowsToQuestions(parseCSV(text), defaultType);
     if (!qs.length) throw new Error("Không tìm thấy câu hỏi hợp lệ");
     return qs;
   }
+
+  async function fetchSheet(url) {
+    const results = await Promise.allSettled(toSources(url).map((s) => fetchQuestions(s.url, s.type)));
+    const seen = new Set();
+    const qs = results
+      .flatMap((r) => (r.status === "fulfilled" ? r.value : []))
+      .filter((q) => {
+        const key = `${q.type}|${q.text}`;
+        return !seen.has(key) && seen.add(key);
+      });
+    if (!qs.length) throw results[0].reason;
+    return qs;
+  }
+
+  const isDrink = (q) => q.type === "drink";
 
   function sheetUrl() {
     const saved = load(STORE.sheet, null);
@@ -225,12 +251,22 @@
     el.status.textContent = "Đang tải câu hỏi…";
     setChoicesEnabled(false);
     const src = sheetUrl();
-    let source = "bộ câu hỏi mặc định";
+    const DEFAULT_NAME = "bộ câu hỏi mặc định";
+    let source = { tod: DEFAULT_NAME, drink: DEFAULT_NAME };
     try {
       if (src) {
         try {
-          state.questions = await fetchQuestions(toCsvUrl(src));
-          source = "Google Sheet";
+          const qs = await fetchSheet(src);
+          const hasDrink = qs.some(isDrink);
+          const hasTod = qs.some((q) => !isDrink(q));
+          source = { tod: hasTod ? "Google Sheet" : DEFAULT_NAME, drink: hasDrink ? "Google Sheet" : DEFAULT_NAME };
+          if (!hasDrink || !hasTod) {
+            // Thiếu một tab thì chế độ đó dùng bộ mặc định, chế độ kia vẫn lấy từ sheet.
+            const fallback = await fetchQuestions(DEFAULT_CSV);
+            qs.push(...fallback.filter((q) => (isDrink(q) ? !hasDrink : !hasTod)));
+            toast(`Sheet không có câu ở tab ${hasDrink ? "ToD" : "Drinking"}. Chế độ đó dùng bộ mặc định.`, 4500);
+          }
+          state.questions = qs;
         } catch (err) {
           toast(`Không đọc được Google Sheet (${err.message}). Dùng bộ mặc định.`, 4500);
           state.questions = await fetchQuestions(DEFAULT_CSV);
@@ -252,8 +288,8 @@
     if (!state.source) return;
     const count = (type) => state.questions.filter((q) => q.type === type).length;
     el.status.textContent = state.mode === "drink"
-      ? `${count("drink")} thử thách Drinking · nguồn: ${state.source}`
-      : `${count("truth")} câu Sự thật · ${count("dare")} câu Thử thách · nguồn: ${state.source}`;
+      ? `${count("drink")} câu Drinking · nguồn: ${state.source.drink}`
+      : `${count("truth")} câu Sự thật · ${count("dare")} câu Thử thách · nguồn: ${state.source.tod}`;
   }
 
   function setMode(mode) {

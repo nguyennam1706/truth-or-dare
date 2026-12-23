@@ -23,20 +23,28 @@ Sau lần mở đầu tiên, web chơi được cả khi không có mạng. Nế
 
 ## Tạo Google Sheet nhập câu hỏi
 
-1. Tải `template/cau-hoi-truth-or-dare.xlsx` lên Google Drive, mở bằng Google Sheets (tab `CauHoi` có sẵn dropdown cho cột loại và mức độ, tab `HuongDan` ghi cách dùng).
-2. Cấu trúc tab đầu tiên:
+1. Tải `template/cau-hoi-truth-or-dare.xlsx` lên Google Drive, mở bằng Google Sheets rồi chọn Tệp > Lưu dưới dạng Google Trang tính. File có sẵn toàn bộ câu hỏi hiện tại.
+2. Sheet có 2 tab, giữ nguyên tên tab và dòng tiêu đề:
+
+   Tab `ToD` (Sự thật và Thử thách):
 
    | loai | muc_do | noi_dung |
    |---|---|---|
    | Sự thật | Nhẹ | Điều bạn sợ nhất hồi nhỏ là gì? |
    | Thử thách | Cay | Cho {nguoi_khac} lướt điện thoại của bạn trong 1 phút. |
 
+   Tab `Drinking` (không có cột `loai`):
+
+   | muc_do | noi_dung |
+   |---|---|
+   | Nhẹ | Đeo tất vào hai tay làm găng, giữ đến hết 2 lượt. |
+
 3. Chia sẻ > Quyền truy cập chung: **Bất kỳ ai có đường liên kết – Người xem**.
 4. Kết nối với web theo một trong hai cách:
    - Dán link sheet vào `sheetUrl` trong `config.js` rồi commit — mọi người truy cập đều dùng sheet này.
    - Hoặc trên web bấm ⚙️, dán link, bấm “Lưu & tải lại” — chỉ áp dụng cho trình duyệt đó.
 
-Web đọc tab đầu tiên của sheet; muốn đọc tab khác thì dùng link có `#gid=...` của tab đó. Link “Tệp > Chia sẻ > Xuất bản lên web” cũng dùng được. Sửa sheet xong chỉ cần tải lại trang.
+Sửa sheet xong chỉ cần tải lại trang. Thiếu tab nào thì chế độ đó dùng `questions.csv`. Dùng link sheet thường (`.../spreadsheets/d/<id>/edit`); link “Xuất bản lên web” chỉ đọc được một tab.
 
 ## Deploy lên GitHub Pages
 

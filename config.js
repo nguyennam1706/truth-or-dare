@@ -1,4 +1,5 @@
 // Dán link Google Sheet vào sheetUrl để mọi người chơi đều dùng chung bộ câu hỏi.
+// Sheet có 2 tab: "ToD" (loai, muc_do, noi_dung) và "Drinking" (muc_do, noi_dung).
 // Sheet cần chia sẻ "Bất kỳ ai có đường liên kết - Người xem".
 // Để trống thì web dùng file questions.csv đi kèm.
 //
